@@ -11,12 +11,23 @@ export function isLanguage(value: string): value is Language {
 
 export const resources = {
   en: {
-    character: {},
+    language: {
+      en: "English",
+      es: "Spanish",
+    },
   },
   es: {
-    character: {},
+    language: {
+      en: "Inglés",
+      es: "Español",
+    },
   },
-};
+} as const satisfies Record<
+  Language,
+  {
+    language: Record<Language, string>;
+  }
+>;
 
 export function createI18n(lng: Language) {
   const instance = createInstance();
