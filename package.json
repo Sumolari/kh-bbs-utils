@@ -10,9 +10,11 @@
     "format": "biome format --write"
   },
   "dependencies": {
+    "i18next": "^26.5.2",
     "next": "16.4.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-i18next": "^17.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
