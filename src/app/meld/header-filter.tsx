@@ -148,14 +148,22 @@ export function HeaderFilter<T extends string>({
         onBeforeToggle={onBeforeToggle}
         onToggle={onToggle}
       >
-        <TextInput
-          ref={inputRef}
-          type="search"
-          placeholder={t(($) => $.filterSearch)}
-          aria-label={t(($) => $.filterSearchLabel, { column })}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+        <div className={styles.filterBar}>
+          <TextInput
+            ref={inputRef}
+            type="search"
+            placeholder={t(($) => $.filterSearch)}
+            aria-label={t(($) => $.filterSearchLabel, { column })}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <LinkButton
+            disabled={count === 0}
+            onClick={() => onChange(new Set())}
+          >
+            {t(($) => $.clearFilter)}
+          </LinkButton>
+        </div>
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset does not shrink in a flex column, so the list could not scroll. */}
         <div role="group" aria-label={column} className={styles.filterOptions}>
           {matches.length === 0 && (
@@ -185,9 +193,6 @@ export function HeaderFilter<T extends string>({
             );
           })}
         </div>
-        <LinkButton disabled={count === 0} onClick={() => onChange(new Set())}>
-          {t(($) => $.clearFilter)}
-        </LinkButton>
       </div>
     </>
   );
