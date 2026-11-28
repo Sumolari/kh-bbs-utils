@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { VisuallyHidden } from "@/app/ui/visually-hidden";
 import type { CommandId, SkillIngredientId } from "@/data/types";
@@ -41,7 +41,7 @@ export function CountStepper({
         disabled={count === 0}
         onClick={() => onChange(-1)}
       >
-        <span aria-hidden>−</span>
+        −
       </PillButton>
       <PillCount aria-live="polite" owned={count > 0}>
         <VisuallyHidden>{label}</VisuallyHidden>
@@ -56,26 +56,25 @@ export function CountStepper({
         disabled={max !== undefined && count >= max}
         onClick={() => onChange(1)}
       >
-        <span aria-hidden>+</span>
+        +
       </PillButton>
     </PillEnd>
   );
 }
 
+// The CSS draws the circles from these two values (see .levels in command-label.module.css).
+const levelStyle = (count: number, max: number) =>
+  ({ "--levels": max, "--level": count }) as CSSProperties;
+
 /** One circle for each level, filled up to the count. */
 function LevelDots({ count, max }: { count: number; max: number }) {
   return (
-    <span className={styles.levelDots} aria-hidden>
-      {Array.from({ length: max }, (_, level) => (
-        <span
-          // The levels never change order.
-          // biome-ignore lint/suspicious/noArrayIndexKey: see the comment above.
-          key={level}
-          className={styles.levelDot}
-          data-on={level < count || undefined}
-        />
-      ))}
-    </span>
+    <span
+      className={styles.levels}
+      data-compact
+      style={levelStyle(count, max)}
+      aria-hidden
+    />
   );
 }
 
@@ -167,12 +166,14 @@ export function LevelPicker({ command }: { command: CommandId }) {
     );
   }
 
+  // The circles are drawn by CSS on ::before, so the click position gives the circle.
   function onClick(event: MouseEvent<HTMLSpanElement>) {
-    const circle = (event.target as HTMLElement).closest<HTMLElement>(
-      "[data-level]",
-    );
-    if (!circle) return;
-    const level = Number(circle.dataset.level);
+    const element = event.currentTarget;
+    const slot =
+      Number.parseFloat(getComputedStyle(element, "::before").width) / max;
+    const x = event.clientX - element.getBoundingClientRect().left;
+    const level = Math.floor(x / slot) + 1;
+    if (level > max) return;
     setLevel(level <= count ? level - 1 : level);
   }
 
@@ -192,20 +193,12 @@ export function LevelPicker({ command }: { command: CommandId }) {
       aria-valuemax={max}
       aria-valuenow={count}
       aria-valuetext={t(($) => $.levelValue, { count, max })}
-      className={styles.levelPicker}
+      className={`${styles.levels} ${styles.levelPicker}`}
+      style={levelStyle(count, max)}
       data-owned={count > 0 || undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
-    >
-      {Array.from({ length: max }, (_, index) => index + 1).map((level) => (
-        <span key={level} className={styles.levelSlot} data-level={level}>
-          <span
-            className={styles.levelDot}
-            data-on={level <= count || undefined}
-          />
-        </span>
-      ))}
-    </span>
+    />
   );
 }
 
@@ -225,9 +218,7 @@ export function AbilityInventory({ command }: { command: CommandId }) {
       ) : (
         <>
           <CommandLabel command={command} size="small" stepper={false} />
-          <span className={styles.abilityControls}>
-            <LevelPicker command={command} />
-          </span>
+          <LevelPicker command={command} />
         </>
       )}
     </span>
@@ -290,10 +281,13 @@ export function CommandLabel({
     >
       <PillName>
         {names.command(command)}
-        <VisuallyHidden>
-          {" "}
-          (<CategoryName category={category} />)
-        </VisuallyHidden>
+        {/* In the small bars of the ability columns, the column header already gives the type. */}
+        {size !== "small" && (
+          <VisuallyHidden>
+            {" "}
+            (<CategoryName category={category} />)
+          </VisuallyHidden>
+        )}
       </PillName>
     </Pill>
   );

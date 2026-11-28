@@ -1,25 +1,58 @@
-/* The level of an ability: a ring for each level, filled up to the count, in the color of the count. */
-.levelDots {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+/*
+ * The level of an ability: one circle for each level (--levels), filled up to the count (--level),
+ * in the color of the text. One element: ::before draws the rings, ::after the filled circles.
+ */
+.levels {
+  --slot: 0.875rem;
+  --dot: 0.625rem;
+  --ring: 0.09375rem;
+  position: relative;
+  display: inline-block;
   vertical-align: middle;
+  width: calc(var(--levels) * var(--slot));
+  height: var(--dot);
 }
 
-.levelDot {
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
+/* The circles in the − and + controls: smaller. */
+.levels[data-compact] {
+  --slot: 0.6875rem;
+  --dot: 0.5rem;
 }
 
-.levelDot[data-on] {
-  background: currentColor;
+.levels::before,
+.levels::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background-size: var(--slot) 100%;
+  background-repeat: repeat-x;
+}
+
+.levels::before {
+  width: calc(var(--levels) * var(--slot));
+  background-image: radial-gradient(
+    circle,
+    transparent calc(var(--dot) / 2 - var(--ring) - 0.03rem),
+    currentColor calc(var(--dot) / 2 - var(--ring)),
+    currentColor calc(var(--dot) / 2 - 0.03rem),
+    transparent calc(var(--dot) / 2)
+  );
+}
+
+.levels::after {
+  width: calc(var(--level) * var(--slot));
+  background-image: radial-gradient(
+    circle,
+    currentColor calc(var(--dot) / 2 - 0.03rem),
+    transparent calc(var(--dot) / 2)
+  );
 }
 
 /* The ability bar, with its level circles on a second line so the column stays narrow. */
 .abilityStack {
-  --stepper-size: 24px;
+  --stepper-size: 1.5rem;
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
@@ -31,16 +64,14 @@
   opacity: 0.45;
 }
 
-/* The circles never make the bar wider: their row does not count in the width of the stack. */
-.abilityControls {
-  display: flex;
-  contain: inline-size;
-}
-
-/* On the cell background, not on a dark bar, so the circles use the page colors. */
+/*
+ * The level slider in the table, on the cell background, so it uses the page colors. It takes the
+ * width of the bar above it and has no content of its own, so the circles never make the bar wider.
+ */
 .levelPicker {
-  display: inline-flex;
-  min-width: 24px;
+  display: block;
+  width: auto;
+  height: var(--stepper-size);
   color: var(--muted);
   border-radius: var(--radius-round);
   cursor: pointer;
@@ -50,27 +81,8 @@
   color: var(--gold);
 }
 
-/* 4 px between the circles, so they fit under the bar. The slider row is the target, 24 px tall. */
-.levelSlot {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: var(--stepper-size);
-}
-
-.levelSlot .levelDot {
-  width: 10px;
-  height: 10px;
-}
-
-@media (hover: hover) {
-  .levelSlot:hover .levelDot {
-    transform: scale(1.3);
-  }
-}
-
 @media (pointer: coarse) {
   .abilityStack {
-    --stepper-size: 32px;
+    --stepper-size: 2rem;
   }
 }

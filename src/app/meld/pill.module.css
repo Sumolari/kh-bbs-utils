@@ -58,9 +58,9 @@
   font-size: var(--font-size-xs);
 }
 
-.commandLabel[data-size="small"] > svg {
-  width: 16px;
-  height: 16px;
+.commandLabel[data-size="small"] > [data-icon] {
+  width: 1rem;
+  height: 1rem;
 }
 
 /* Inside the bar: the clip would hide a ring outside it. */

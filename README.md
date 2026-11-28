@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Pre-commit checks
+
+A git `pre-commit` hook (`.husky/pre-commit`) runs these steps before each commit. The commit stops at the first step that fails.
+
+1. `svgo`: optimizes the staged SVG files and stages them again. It stages the full file, so it also stages the changes in an SVG file that you did not stage.
+2. `biome check --staged`: lint, format and import order of the staged files. It does not change files: run `pnpm format` to fix the format.
+3. `tsc --noEmit` (`pnpm typecheck`): type check of the whole project.
+4. `playwright test` (`pnpm test:e2e`): all end-to-end tests, on the dev server on port 3000. This step takes about a minute.
+
+To skip the hooks once, for example for a work-in-progress commit, use `git commit --no-verify`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

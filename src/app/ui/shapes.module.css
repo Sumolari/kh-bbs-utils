@@ -2,12 +2,25 @@
  * The shapes of the game menus, each defined once. A component adds the shape class next to its own
  * class. A shape with a clipped background draws that background on ::before: a clip on the element
  * itself would also cut its focus ring and the focus rings of the buttons inside it.
+ *
+ * Where the browser supports corner-shape, the diagonals are bevel corners: they paint much faster
+ * than a clip-path, mostly on the table scroll area, and a border follows them. Other browsers use
+ * the clip-path rules in @supports not (corner-shape: bevel). Biome does not know corner-shape yet,
+ * so biome.json turns off noUnknownProperty for this file.
  */
 
 /* Slanted right end (section headers, tabs): --slant is the width of the slant. */
 .slant,
 .slantBefore::before {
-  clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+  border-top-right-radius: var(--slant) 100%;
+  corner-top-right-shape: bevel;
+}
+
+@supports not (corner-shape: bevel) {
+  .slant,
+  .slantBefore::before {
+    clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+  }
 }
 
 /* Diagonal top-left corner (command bars, highlighted options, frame tabs): --cut is its size. */
@@ -32,47 +45,68 @@
 
 /*
  * Diagonal corners on all four sides (frames, recipe cards, the recipe table). The component sets
- * --corner (the size), --frame-width and --frame-border. ::before is the border color, ::after the
- * fill inside it, both clipped to the same shape. The inner cut is smaller by the border width
- * × (√2 − 1), so the border has the same width on the diagonals. The fill is opaque: the panel color
- * is partly transparent, so it goes over the solid page color.
+ * --corner (the size), --frame-width and --frame-border. ::before draws the border and the fill. The
+ * fill is opaque: the panel color is partly transparent, so it goes over the solid page color.
  */
 .chamferBox {
   position: relative;
   isolation: isolate;
 }
 
-.chamferBox::before,
-.chamferBox::after {
+.chamferBox::before {
   content: "";
   position: absolute;
-  z-index: -1;
-}
-
-.chamferBox::before {
-  --c: var(--corner);
   inset: 0;
-  background: var(--frame-border);
-}
-
-.chamferBox::after {
-  --c: calc(var(--corner) - var(--frame-width) * 0.4142);
-  inset: var(--frame-width);
+  z-index: -1;
   background: var(--panel-opaque);
+  border: var(--frame-width) solid var(--frame-border);
+  border-radius: var(--corner);
+  corner-shape: bevel;
 }
 
-/* --c is the size of the corners: the box sets it, or a scroll area inside it sets it to the inner size. */
-.chamfer,
-.chamferBox::before,
-.chamferBox::after {
-  clip-path: polygon(
-    var(--c) 0,
-    calc(100% - var(--c)) 0,
-    100% var(--c),
-    100% calc(100% - var(--c)),
-    calc(100% - var(--c)) 100%,
-    var(--c) 100%,
-    0 calc(100% - var(--c)),
-    0 var(--c)
-  );
+/* A scroll area inside a chamferBox: its overflow clip follows the inner corners of the frame. */
+.chamfer {
+  border-radius: calc(var(--corner) - var(--frame-width) * 0.4142);
+  corner-shape: bevel;
+}
+
+/*
+ * Without corner-shape: ::before is the border color, ::after the fill inside it, both clipped to the
+ * same shape. The inner cut is smaller by the border width × (√2 − 1), so the border has the same
+ * width on the diagonals. --c is the size of the corners.
+ */
+@supports not (corner-shape: bevel) {
+  .chamferBox::before {
+    --c: var(--corner);
+    background: var(--frame-border);
+    border: none;
+  }
+
+  .chamferBox::after {
+    --c: calc(var(--corner) - var(--frame-width) * 0.4142);
+    content: "";
+    position: absolute;
+    inset: var(--frame-width);
+    z-index: -1;
+    background: var(--panel-opaque);
+  }
+
+  .chamfer {
+    --c: calc(var(--corner) - var(--frame-width) * 0.4142);
+  }
+
+  .chamfer,
+  .chamferBox::before,
+  .chamferBox::after {
+    clip-path: polygon(
+      var(--c) 0,
+      calc(100% - var(--c)) 0,
+      100% var(--c),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      var(--c) 100%,
+      0 calc(100% - var(--c)),
+      0 var(--c)
+    );
+  }
 }

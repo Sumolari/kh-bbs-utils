@@ -30,7 +30,7 @@ export function ActiveFilters({ filters }: { filters: ActiveFilter[] }) {
                   })}
                   onClick={filter.remove}
                 >
-                  <span aria-hidden="true">×</span>
+                  ×
                 </PillButton>
               </PillEnd>
             }

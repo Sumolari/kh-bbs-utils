@@ -24,6 +24,16 @@
       "react": "recommended"
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/app/ui/shapes.module.css"],
+      "linter": {
+        "rules": {
+          "correctness": { "noUnknownProperty": "off" }
+        }
+      }
+    }
+  ],
   "assist": {
     "actions": {
       "source": {

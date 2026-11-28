@@ -20,7 +20,6 @@
 }
 
 .tableScroll {
-  --c: calc(var(--corner) - var(--frame-width) * 0.4142);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
