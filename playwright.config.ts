@@ -27,10 +27,13 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // node_modules/.bin is on the PATH of the test runner; next dev uses the PORT variable.
-    command: "next dev",
+    // A path, not "pnpm dev": pnpm or node_modules/.bin may not be on the PATH. next uses PORT.
+    // CI tests the production build (`pnpm build` runs before the tests); locally, the dev server.
+    command: process.env.CI
+      ? "node_modules/.bin/next start"
+      : "node_modules/.bin/next dev",
     url: `http://localhost:${PORT}/es`,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
 });
