@@ -1,9 +1,60 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+function recipeRow(page: Page, result: string, ingredients: string[]) {
+  let row = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name: result }) });
+  for (const ingredient of ingredients)
+    row = row.filter({ hasText: ingredient });
+  return row;
+}
+
+// Cells after the row header: ingredients, success, then one cell for each crystal.
+const SUCCESS = 1;
+
+async function openFilter(page: Page, column: string) {
+  await page
+    .getByRole("button", { name: new RegExp(`^Filtrar ${column}`) })
+    .click();
+  return page.getByRole("searchbox", { name: `Buscar en ${column}` });
+}
+
+const recipeCount = (page: Page) => page.getByText(/^Recetas: \d+$/);
+
+// Clicks circle N of a level slider. The CSS draws the circles on ::before, one every width / levels.
+async function clickLevel(slider: Locator, level: number) {
+  const slot = await slider.evaluate(
+    (element) =>
+      Number.parseFloat(getComputedStyle(element, "::before").width) /
+      Number(element.getAttribute("aria-valuemax")),
+  );
+  const box = await slider.boundingBox();
+  await slider.click({
+    position: { x: (level - 0.5) * slot, y: (box?.height ?? 0) / 2 },
+  });
+}
+
+// One table body for each recipe.
+const recipeBodies = (page: Page) => page.locator("tbody");
 
 test.describe("recipes table without a character", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/es?tab=all");
     await expect(page.getByRole("table")).toBeVisible();
+  });
+
+  test("a success note spans the ingredients and success columns", async ({
+    page,
+  }) => {
+    await page
+      .getByRole("checkbox", { name: "Solo datos sin confirmar" })
+      .check();
+    const row = recipeBodies(page).filter({
+      has: page.getByRole("rowheader", { name: "Biodescarga" }),
+    });
+    await expect(row.locator("td[colspan='2']")).toContainText(
+      "Dato sin confirmar",
+    );
   });
 
   test("filter buttons come before the column names", async ({ page }) => {
@@ -15,6 +66,35 @@ test.describe("recipes table without a character", () => {
       await sort.boundingBox(),
     ];
     expect(filterBox && sortBox && filterBox.x < sortBox.x).toBe(true);
+  });
+
+  test("the expand button stays on the line of its command", async ({
+    page,
+  }) => {
+    const row = recipeRow(page, "Asalto gélido", [
+      "Hielo++",
+      "Cuadro de minas",
+    ]);
+    const toggle = row.getByRole("button", {
+      name: "Mostrar recetas de Hielo++",
+    });
+    const command = row
+      .locator("[data-category]")
+      .filter({ hasText: /^Hielo\+\+/ })
+      .first();
+    const [toggleBox, commandBox] = [
+      await toggle.boundingBox(),
+      await command.boundingBox(),
+    ];
+    expect(
+      toggleBox &&
+        commandBox &&
+        Math.abs(
+          toggleBox.y +
+            toggleBox.height / 2 -
+            (commandBox.y + commandBox.height / 2),
+        ) < 4,
+    ).toBe(true);
   });
 
   test("has no complexity column", async ({ page }) => {
@@ -29,6 +109,51 @@ test.describe("recipes table without a character", () => {
     ).toHaveCount(0);
   });
 
+  test("one 'Todos' pill when all characters share the percentage", async ({
+    page,
+  }) => {
+    const all100 = recipeRow(page, "Impulso gélido", [
+      "Hoja gélida",
+      "Impulso aéreo",
+    ])
+      .getByRole("cell")
+      .nth(SUCCESS);
+    await expect(all100.getByText("Todos", { exact: true })).toBeVisible();
+    await expect(all100).not.toContainText("%");
+    await expect(all100.locator("[data-character]")).toHaveCount(0);
+
+    const all90 = recipeRow(page, "Estocada veloz", ["Cisco", "Impulso aéreo"])
+      .getByRole("cell")
+      .nth(SUCCESS);
+    await expect(all90.getByText("Todos", { exact: true })).toBeVisible();
+    await expect(all90).toContainText("90 %");
+  });
+
+  test("one pill for each character when the percentages differ", async ({
+    page,
+  }) => {
+    const mixed = recipeRow(page, "Cisco", ["Cisco volátil", "Hoja afortunada"])
+      .getByRole("cell")
+      .nth(SUCCESS);
+    await expect(mixed.locator("[data-character]")).toHaveText([
+      "Aqua",
+      "Terra",
+      "Ventus 90 %",
+    ]);
+  });
+
+  test("characters that cannot use the recipe have no pill", async ({
+    page,
+  }) => {
+    const partial = recipeRow(page, "Buscador", ["Embestida", "Imán+"])
+      .getByRole("cell")
+      .nth(SUCCESS);
+    await expect(partial.locator("[data-character]")).toHaveText([
+      "Aqua",
+      "Ventus",
+    ]);
+  });
+
   test("crystal columns show initials and give the full name", async ({
     page,
   }) => {
@@ -39,12 +164,239 @@ test.describe("recipes table without a character", () => {
       page.getByRole("columnheader", { name: "Cristal de poder" }),
     ).toContainText("Po");
   });
+
+  test("the abilities filter uses OR logic and highlights the matches", async ({
+    page,
+  }) => {
+    const search = await openFilter(page, "Habilidades");
+    await search.fill("una vez");
+    await page.getByRole("checkbox", { name: "Una vez más" }).check();
+    await expect(recipeCount(page)).toHaveText("Recetas: 32");
+    await search.fill("estertor");
+    await page.getByRole("checkbox", { name: "Último estertor" }).check();
+    await expect(recipeCount(page)).toHaveText("Recetas: 67");
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("button", { name: "Filtrar Habilidades. Elegidos: 2" }),
+    ).toBeFocused();
+    const firstRow = recipeBodies(page).first();
+    await expect(firstRow.locator("[data-match]").first()).toContainText(
+      "coincide con el filtro",
+    );
+    await page
+      .getByRole("button", { name: "Quitar Una vez más del filtro" })
+      .click();
+    await expect(recipeCount(page)).toHaveText("Recetas: 35");
+  });
+
+  test("the filter search is fuzzy", async ({ page }) => {
+    const search = await openFilter(page, "Resultado");
+    await search.fill("zntsk");
+    await expect(
+      page.getByRole("checkbox", { name: "Zantetsuken" }),
+    ).toBeVisible();
+  });
+
+  test("applied filter pills are purple for all command types", async ({
+    page,
+  }) => {
+    const search = await openFilter(page, "Resultado");
+    await search.fill("zntsk");
+    await page.getByRole("checkbox", { name: "Zantetsuken" }).check();
+    await page.keyboard.press("Escape");
+    const chip = page
+      .getByRole("listitem")
+      .filter({
+        has: page.getByRole("button", {
+          name: "Quitar Zantetsuken del filtro",
+        }),
+      })
+      .locator("[data-category]")
+      .first();
+    await expect(chip).toHaveAttribute("data-category", "attack");
+    const fill = await chip.evaluate(
+      (element) => getComputedStyle(element, "::before").backgroundImage,
+    );
+    // --slot-other: #8456e0 to #45258f.
+    expect(fill).toContain("rgb(132, 86, 224)");
+  });
+
+  test("only unconfirmed data", async ({ page }) => {
+    await page
+      .getByRole("checkbox", { name: "Solo datos sin confirmar" })
+      .check();
+    await expect(recipeCount(page)).toHaveText("Recetas: 8");
+    // Each recipe is one table body; an abilities note uses a second row.
+    for (const row of await recipeBodies(page).all()) {
+      await expect(row.getByText("Dato sin confirmar")).toBeVisible();
+    }
+  });
 });
 
 test.describe("recipes table with a character", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/es?tab=all&character=terra");
     await expect(page.getByRole("table")).toBeVisible();
+  });
+
+  test("shows only the character's recipes and percentage", async ({
+    page,
+  }) => {
+    await expect(recipeCount(page)).toHaveText("Recetas: 184");
+    await expect(page.getByRole("columnheader", { name: /Éxito/ })).toHaveCount(
+      0,
+    );
+    const result = recipeRow(page, "Estocada veloz", [
+      "Cisco",
+      "Impulso aéreo",
+    ]).getByRole("rowheader");
+    await expect(result).toHaveAccessibleName(/Estocada veloz.*Éxito: 90 %/);
+    await expect(result.locator("[data-character]")).toHaveCount(0);
+    const [pill, chance] = await Promise.all([
+      result.locator("[data-category]").first().boundingBox(),
+      result.getByText("90 %").boundingBox(),
+    ]);
+    // The percentage is on a second line, with a gap under the pill.
+    expect(pill && chance && chance.y - (pill.y + pill.height) >= 4).toBe(true);
+  });
+
+  test("a 100 % recipe shows no percentage", async ({ page }) => {
+    const result = recipeRow(page, "Aero+", ["Cisco volátil", "Aero"])
+      .first()
+      .getByRole("rowheader");
+    await expect(result).not.toContainText("%");
+  });
+
+  test("an on/off ability keeps its switch in the pill", async ({ page }) => {
+    const row = recipeRow(page, "Aero+", ["Cisco volátil", "Aero"]);
+    const pill = row
+      .locator("[data-size='small']")
+      .filter({ hasText: "Hoja sana" });
+    const toggle = pill.getByRole("switch", { name: "Tengo Hoja sana" });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("a stacking ability sets its level with circles under the pill", async ({
+    page,
+  }) => {
+    const row = recipeRow(page, "Aero+", ["Cisco volátil", "Aero"]).first();
+    const pill = row
+      .locator("[data-size='small']")
+      .filter({ hasText: "Barrera Hielo" });
+    await expect(pill.getByRole("button")).toHaveCount(0);
+    const slider = row.getByRole("slider", { name: "Barrera Hielo" });
+    await expect(slider).toHaveAttribute("aria-valuetext", "nivel 0 de 2");
+    // No − and + buttons in the ability cell.
+    await expect(
+      slider.locator("xpath=ancestor::td[1]").getByRole("button"),
+    ).toHaveCount(0);
+    const [pillBox, sliderBox] = [
+      await pill.boundingBox(),
+      await slider.boundingBox(),
+    ];
+    if (!pillBox || !sliderBox) throw new Error("No boxes");
+    expect(sliderBox.y).toBeGreaterThanOrEqual(pillBox.y + pillBox.height);
+    // The circles never make the bar wider.
+    expect(sliderBox.x + sliderBox.width).toBeLessThanOrEqual(
+      pillBox.x + pillBox.width,
+    );
+
+    // An empty circle fills up to it; a filled circle empties it and the circles after it.
+    await clickLevel(slider, 2);
+    await expect(slider).toHaveAttribute("aria-valuenow", "2");
+    await clickLevel(slider, 1);
+    await expect(slider).toHaveAttribute("aria-valuenow", "0");
+
+    // The keyboard changes one level at a time, inside 0 to the maximum.
+    await slider.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuenow", "1");
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuenow", "2");
+    await page.keyboard.press("Home");
+    await expect(slider).toHaveAttribute("aria-valuenow", "0");
+  });
+
+  test("an ability at its maximum level is dimmed", async ({ page }) => {
+    const row = recipeRow(page, "Aero+", ["Cisco volátil", "Aero"]).first();
+    const stack = (name: string) =>
+      row
+        .locator("[data-size='small']")
+        .filter({ hasText: name })
+        .locator("..");
+    await expect(stack("Hoja sana")).not.toHaveAttribute("data-complete");
+    await row.getByRole("switch", { name: "Tengo Hoja sana" }).click();
+    await expect(stack("Hoja sana")).toHaveAttribute("data-complete");
+    const slider = row.getByRole("slider", { name: "Barrera Hielo" });
+    await clickLevel(slider, 1);
+    await expect(stack("Barrera Hielo")).not.toHaveAttribute("data-complete");
+    await clickLevel(slider, 2);
+    await expect(stack("Barrera Hielo")).toHaveAttribute("data-complete");
+    await expect(stack("Barrera Hielo")).toHaveCSS("opacity", "0.45");
+  });
+
+  test("recipes that the inventory can make can come first", async ({
+    page,
+  }) => {
+    const row = recipeRow(page, "Estocada veloz", ["Cisco", "Impulso aéreo"]);
+    for (const ingredient of ["Cisco", "Impulso aéreo"]) {
+      await row
+        .getByRole("button", { name: `Añadir ${ingredient} al inventario` })
+        .first()
+        .click();
+      await expect(
+        row
+          .getByRole("group", { name: `${ingredient} en el inventario: 1` })
+          .first(),
+      ).toBeVisible();
+    }
+    // One key for each recipe: the full text of its table body.
+    const keys = () => recipeBodies(page).allInnerTexts();
+    const before = await keys();
+    const option = page.getByRole("checkbox", {
+      name: "Mostrar primero lo disponible en el inventario",
+    });
+    await option.check();
+    // "Estocada veloz" comes first in name order inside the ready group.
+    await expect(recipeBodies(page).first()).toContainText("Estocada veloz");
+    const after = await keys();
+    const target = before.find(
+      (key) =>
+        key.startsWith("Estocada veloz") &&
+        key.includes("Cisco") &&
+        key.includes("Impulso aéreo"),
+    );
+    expect(target).toBeDefined();
+
+    // A stable split: the first group (with the target), then the rest, both in the table order.
+    const inOrder = (part: string[]) => {
+      const set = new Set(part);
+      return before.filter((key) => set.has(key));
+    };
+    const split = after.findIndex((_, index) => {
+      if (index === 0) return false;
+      const first = after.slice(0, index);
+      const rest = after.slice(index);
+      return (
+        first.includes(target as string) &&
+        JSON.stringify(first) === JSON.stringify(inOrder(first)) &&
+        JSON.stringify(rest) === JSON.stringify(inOrder(rest))
+      );
+    });
+    expect(split).toBeGreaterThan(0);
+    expect(after.indexOf(target as string)).toBeLessThan(
+      before.indexOf(target as string),
+    );
+    await option.uncheck();
+    await expect(recipeBodies(page).first()).not.toContainText(
+      "Estocada veloz",
+    );
+    expect(await keys()).toEqual(before);
   });
 
   test("the inventory order option needs a character", async ({ page }) => {
@@ -55,5 +407,24 @@ test.describe("recipes table with a character", () => {
         name: "Mostrar primero lo disponible en el inventario",
       }),
     ).toHaveCount(0);
+  });
+
+  test("ability cells are top aligned", async ({ page }) => {
+    const row = recipeRow(page, "Aero+", ["Cisco volátil", "Aero"]).first();
+    const tops = await row
+      .locator("td[class*='abilityCell'] > :first-child")
+      .evaluateAll((elements) =>
+        elements.map((element) =>
+          Math.round(element.getBoundingClientRect().top),
+        ),
+      );
+    expect(new Set(tops).size).toBe(1);
+  });
+
+  test("only unconfirmed data for the character", async ({ page }) => {
+    await page
+      .getByRole("checkbox", { name: "Solo datos sin confirmar" })
+      .check();
+    await expect(recipeCount(page)).toHaveText("Recetas: 2");
   });
 });

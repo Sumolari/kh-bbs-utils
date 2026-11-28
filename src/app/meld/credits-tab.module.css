@@ -1,0 +1,84 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 75ch;
+}
+
+.heading {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding-left: var(--space-3xl);
+}
+
+.link {
+  color: var(--help-text);
+}
+
+.linkText,
+.link .thanked {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .link:hover,
+  .link:hover .thanked {
+    color: var(--foreground);
+    text-decoration-color: var(--foreground);
+  }
+
+  .link:hover .linkText,
+  .link:hover .thanked {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Two columns: the characters, then the recipes. The recipes start at the same place on each line. */
+.testList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: var(--space-m) var(--space-s);
+}
+
+/* One test: the character, then the pills of the recipe. */
+.test {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+/* The pills of the recipe, on one line when they fit. */
+.recipe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.operator {
+  color: var(--muted);
+  font-weight: var(--font-weight-heavy);
+  font-size: var(--font-size-xl);
+}
+
+/* The names that the page thanks: yellow, with a yellow underline in a link. --gold is yellow in the
+   dark theme and a dark gold in the light theme, where yellow text has too little contrast. */
+.thanked {
+  color: var(--gold);
+  text-decoration-color: var(--gold);
+}
+
+.subheading {
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}

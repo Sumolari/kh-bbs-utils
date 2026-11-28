@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { describeFocus } from "./helpers";
 
 test.describe("character selection", () => {
   test("without a character, the header has the same character buttons", async ({
@@ -160,6 +161,27 @@ test.describe("tabs", () => {
   });
 });
 
+test.describe("meld dialog", () => {
+  test("closing the dialog returns the focus to its button", async ({
+    page,
+  }) => {
+    await page.goto("/es?character=terra");
+    await page
+      .getByRole("button", { name: /Mostrar recetas de/ })
+      .first()
+      .click();
+    const button = page
+      .getByRole("button", { name: /Recién combinado/ })
+      .first();
+    await button.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    expect(await describeFocus(page)).toMatch(/^button:/);
+    await expect(button).toBeFocused();
+  });
+});
+
 test.describe("theme", () => {
   test("the theme and the character stay selected after a language change", async ({
     page,
@@ -213,15 +235,158 @@ test.describe("theme", () => {
 });
 
 test.describe("inventory", () => {
-  test("the inventory shows the crystals", async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto("/es?character=terra&tab=inventory");
     await expect(
       page.getByRole("heading", { name: "Cristales" }),
     ).toBeVisible();
   });
+
+  test("hides the command types that are never meld ingredients", async ({
+    page,
+  }) => {
+    const headings = page.getByRole("heading", { level: 4 });
+    await expect(headings).toHaveText([
+      /^Ataque/,
+      /^Magia/,
+      /^Movimiento/,
+      /^Bloqueo/,
+      /^Contraataque/,
+      /^Habilidad/,
+    ]);
+  });
+
+  test("the type tabs filter the command list; Comandos shows all types", async ({
+    page,
+  }) => {
+    const headings = page.getByRole("heading", { level: 4 });
+    await page.getByRole("button", { name: "Magia" }).click();
+    await expect(page.getByRole("button", { name: "Magia" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(headings).toHaveText([/^Magia/]);
+    await page.getByRole("button", { name: "Comandos" }).click();
+    await expect(
+      page.getByRole("button", { name: "Comandos" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(headings).toHaveCount(6);
+  });
+
+  test("the add-command list is in alphabetical order", async ({ page }) => {
+    const input = page.getByRole("combobox", { name: "Añadir comando" });
+    await input.click();
+    await input.fill("ra");
+    await page.getByRole("option").first().waitFor();
+    const names = await page.getByRole("option").allInnerTexts();
+    expect(names.length).toBeGreaterThan(10);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "es")));
+  });
+
+  test("the add-command search is inside Comandos and follows the type tab", async ({
+    page,
+  }) => {
+    const commands = page
+      .getByRole("heading", { name: "Comandos" })
+      .locator("xpath=ancestor::section[1]");
+    const input = commands.getByRole("combobox", { name: "Añadir comando" });
+    await page.getByRole("button", { name: "Magia" }).click();
+    await input.click();
+    await input.fill("ra");
+    await page.getByRole("option").first().waitFor();
+    const names = await page.getByRole("option").allInnerTexts();
+    expect(names).toContain("Gravedad");
+    expect(names).not.toContain("Carga eléctrica");
+  });
+
+  test("a stacking ability stops at its maximum level", async ({ page }) => {
+    const add = page.getByRole("button", {
+      name: "Añadir Combo+ al inventario",
+    });
+    for (let i = 0; i < 3; i++) await add.click();
+    await expect(
+      page.getByRole("group", { name: "Combo+: nivel 3 de 3" }),
+    ).toBeVisible();
+    await expect(add).toBeDisabled();
+  });
+
+  test("an ability that does not stack is an on/off switch", async ({
+    page,
+  }) => {
+    const toggle = page.getByRole("switch", { name: "Tengo Defensor" });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("the switch mark is centered in the round end of its pill", async ({
+    page,
+  }) => {
+    const toggle = page.getByRole("switch", { name: "Tengo Defensor" });
+    const [button, mark] = await Promise.all([
+      toggle.boundingBox(),
+      toggle.locator("[data-on], span").first().boundingBox(),
+    ]);
+    expect(button && mark && Math.abs(button.height - mark.height) < 1).toBe(
+      true,
+    );
+  });
 });
 
 test.describe("acknowledgements", () => {
+  test("lists the sources, the in-game tests and the license, also without a character", async ({
+    page,
+  }) => {
+    await page.goto("/es");
+    await page.getByRole("tab", { name: "Agradecimientos" }).click();
+    await expect(page).toHaveURL(/tab=credits/);
+    const panel = page.getByRole("tabpanel");
+    for (const source of [
+      "https://khworld.org/iceberg/?centro=bbscomandos",
+      "https://www.khwiki.com/Command_Meld",
+      "https://www.khwiki.com/Abilities_(KHBBS)",
+      "https://www.khwiki.com/File:Aqua_Sprite_KHBBS.png",
+      "https://github.com/Sumolari/kh-bbs-utils",
+    ]) {
+      await expect(panel.locator(`a[href="${source}"]`)).toHaveCount(1);
+    }
+    await expect(panel).toContainText("19 de octubre de 2026");
+    await expect(panel).toContainText(
+      "Archivos descargados el 27 de noviembre de 2026",
+    );
+    await expect(panel).toContainText("Jaeguer");
+    await expect(panel).toContainText("Pazaak compartió sus tablas");
+    await expect(panel).not.toContainText("Jaeguer123");
+    // Each test: a small character badge first, then the command pills.
+    const test = panel
+      .getByRole("listitem")
+      .filter({ hasText: "Único arcano" })
+      .filter({ hasText: "Embestida" });
+    await expect(test.locator("[data-category]")).toHaveCount(3);
+    await expect(
+      test.locator(":scope > :first-child[data-character='terra']"),
+    ).toHaveAttribute("data-size", "small");
+    // In the "Corregidas" group, after the "Confirmadas" group.
+    await expect(
+      panel.getByRole("heading", { name: "Confirmadas" }),
+    ).toBeVisible();
+    const corrected = panel.getByRole("heading", { name: "Corregidas" });
+    await expect(corrected).toBeVisible();
+    await expect(corrected.locator("+ ul").getByRole("listitem")).toHaveCount(
+      4,
+    );
+    await expect(corrected.locator("+ ul")).toContainText("Único arcano");
+    await expect(panel).not.toContainText("regla del juego");
+    await expect(panel).toContainText("licencia MIT");
+    await expect(
+      panel.getByRole("link", { name: /Código fuente en GitHub/ }),
+    ).toHaveAccessibleName(
+      "Código fuente en GitHub (se abre en una pestaña nueva)",
+    );
+  });
+
   test("clearing the character keeps the acknowledgements open", async ({
     page,
   }) => {

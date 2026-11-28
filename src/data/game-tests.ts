@@ -1,0 +1,130 @@
+import {
+  CharacterId,
+  CommandId,
+  type GameTest,
+  SkillId,
+  SkillIngredientId,
+} from "./types";
+
+/*
+ * The in-game tests by Jaeguer (2026-11-28) of the recipes where the sources did not agree. A crystal
+ * test reads the type from the ability that the result gets: the type is proven only when no other
+ * type gives that ability with that crystal. Game rule from these tests: all the results of one pair
+ * of ingredients have the same skill type, whatever their percentage.
+ */
+
+export const GAME_TESTS: readonly GameTest[] = [
+  {
+    character: CharacterId.terra,
+    result: CommandId.exilio,
+    ingredients: [CommandId.gravedad, CommandId.gravedad],
+    finding: "typeConfirmed",
+    crystal: SkillIngredientId.cristalVital,
+    ability: SkillId.objetosUp,
+    note: "Type 13 (khwiki). Type 14 would give Defensor.",
+  },
+  {
+    character: CharacterId.terra,
+    result: CommandId.magnetochoque,
+    ingredients: [CommandId.gravedadPlus, CommandId.iman],
+    finding: "ingredientsCorrected",
+    note: "Gravedad+ + Imán gives Magnetochoque; Gravedad+ + Imán+ does not meld for Terra (khwiki is right).",
+  },
+  {
+    character: CharacterId.terra,
+    result: CommandId.unicoArcano,
+    ingredients: [CommandId.electro, CommandId.embestida],
+    finding: "typeCorrected",
+    crystal: SkillIngredientId.cristalHermanador,
+    ability: SkillId.premiosNexoUp,
+    note: "Type 11 (khworld). khwiki had type 12, which gives Buena Suerte.",
+  },
+  {
+    character: CharacterId.terra,
+    result: CommandId.hipotermia,
+    ingredients: [CommandId.hieloPlusPlus, CommandId.tiroGelido],
+    finding: "recipeConfirmed",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.hojaSana,
+    note: "The recipe exists for Terra. Types 1, 4, 5 and 7 give Hoja sana, so the type 7 is possible but not proven.",
+  },
+  {
+    character: CharacterId.terra,
+    result: CommandId.hipotermia,
+    ingredients: [CommandId.furiaLigadora, CommandId.hieloPlusPlus],
+    finding: "recipeConfirmed",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.comboFinalUp,
+    note: "The recipe exists for Terra. Types 8, 9, 10, 13 and 16 give Combo final↑, so the type 8 is possible but not proven.",
+  },
+  {
+    character: CharacterId.terra,
+    result: CommandId.bloqueoToxis,
+    ingredients: [CommandId.bloqueo, CommandId.hojaToxica],
+    finding: "recipeConfirmed",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.comboFinalUp,
+    note: "The recipe exists for Terra. Types 8, 9, 10, 13 and 16 give Combo final↑, so the type 8 is possible but not proven.",
+  },
+  {
+    character: CharacterId.terra,
+    result: CommandId.bloqueoToxis,
+    ingredients: [CommandId.bloqueo, CommandId.toxis],
+    finding: "recipeConfirmed",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.comboFinalUp,
+    note: "The recipe exists for Terra. Types 8, 9, 10, 13 and 16 give Combo final↑, so the type 16 is possible but not proven.",
+  },
+  {
+    character: CharacterId.ventus,
+    result: CommandId.ultimoArcano,
+    ingredients: [CommandId.curaPlus, CommandId.hojaToxica],
+    finding: "ingredientsCorrected",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.comboFinalUp,
+    note: "Cura + Hoja tóxica does not meld; Cura+ + Hoja tóxica gives Último arcano (khwiki is right).",
+  },
+  {
+    character: CharacterId.ventus,
+    result: CommandId.ultimoArcano,
+    ingredients: [CommandId.curaPlus, CommandId.hojaGelida],
+    finding: "ingredientsCorrected",
+    note: "Cura + Hoja gélida does not meld (khworld is wrong). Not seen in a test: Cura+ + Hoja gélida gives Último arcano. The khwiki recipe completes the pair to 100% (Hoja afortunada 95%), as with Hoja tóxica.",
+  },
+  {
+    character: CharacterId.aqua,
+    result: CommandId.corazaCura,
+    ingredients: [CommandId.coraza, CommandId.esna],
+    finding: "typeConfirmed",
+    crystal: SkillIngredientId.cristalTemporal,
+    ability: SkillId.ultrarrecarga,
+    note: "Type 14 (khwiki). Type 13 would give Prisa mágica.",
+  },
+  {
+    character: CharacterId.aqua,
+    result: CommandId.glaciar,
+    ingredients: [CommandId.hieloPlusPlus, CommandId.hipotermia],
+    finding: "recipeConfirmed",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.hojaSana,
+    note: "The recipe exists for Aqua. Types 1, 4, 5 and 7 give Hoja sana, so the type 5 is possible but not proven.",
+  },
+  {
+    character: CharacterId.aqua,
+    result: CommandId.glaciar,
+    ingredients: [CommandId.hipotermia, CommandId.tripleHieloPlusPlus],
+    finding: "recipeConfirmed",
+    crystal: SkillIngredientId.cristalDeFuerza,
+    ability: SkillId.ultimoEstertor,
+    note: "The recipe exists for Aqua. Types 6 and 14 give Último estertor, so the type 6 is possible but not proven.",
+  },
+  {
+    character: CharacterId.aqua,
+    result: CommandId.hojaDelDeseo,
+    ingredients: [CommandId.cargaRobusta, CommandId.tiroMortifero],
+    finding: "typeConfirmed",
+    crystal: SkillIngredientId.cristalTemporal,
+    ability: SkillId.ataqueVeloz,
+    note: "Type 15 (khwiki). Type 16 would give Prisa mágica.",
+  },
+];
