@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
   fullyParallel: true,
+  // More parallel browsers than this compete for the CPU: 3 or 4 workers ran the suite in 34 s on 10 cores, 5 workers in 83 s.
+  workers: "30%",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

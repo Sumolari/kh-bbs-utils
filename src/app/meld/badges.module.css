@@ -1,52 +1,92 @@
+/*
+ * A command type icon: an SVG file (category-icons/) is the mask of ::before, and its background is the
+ * color. One element and a few cached files, not an inline SVG in each bar. The drop shadow is on the
+ * element: a filter on the masked layer itself would be cut off by its mask.
+ */
 .categoryIcon {
+  position: relative;
+  display: inline-block;
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--icon-color);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 1.25rem;
+  height: 1.25rem;
   filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.75));
 }
 
-.iconFill {
-  fill: var(--icon-color);
-  stroke: none;
+.categoryIcon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--icon-color);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
 }
 
-.categoryIcon[data-category="attack"] {
+.categoryIcon[data-icon="attack"] {
   --icon-color: #ff9a1f;
 }
-.categoryIcon[data-category="magic"] {
+.categoryIcon[data-icon="attack"]::before {
+  mask-image: url("./category-icons/attack.svg");
+}
+.categoryIcon[data-icon="magic"] {
   --icon-color: #ff5ad9;
 }
-.categoryIcon[data-category="item"] {
+.categoryIcon[data-icon="magic"]::before {
+  mask-image: url("./category-icons/magic.svg");
+}
+.categoryIcon[data-icon="item"] {
   --icon-color: #8dff7a;
 }
-.categoryIcon[data-category="support"] {
+.categoryIcon[data-icon="item"]::before {
+  mask-image: url("./category-icons/item.svg");
+}
+.categoryIcon[data-icon="support"] {
   --icon-color: #ffa3d1;
 }
-.categoryIcon[data-category="movement"] {
+.categoryIcon[data-icon="support"]::before {
+  mask-image: url("./category-icons/support.svg");
+}
+.categoryIcon[data-icon="movement"] {
   --icon-color: #ffe14a;
 }
-.categoryIcon[data-category="defense"] {
+.categoryIcon[data-icon="movement"]::before {
+  mask-image: url("./category-icons/movement.svg");
+}
+.categoryIcon[data-icon="defense"] {
   --icon-color: #6fd2ff;
 }
-.categoryIcon[data-category="reprisal"] {
+.categoryIcon[data-icon="defense"]::before {
+  mask-image: url("./category-icons/defense.svg");
+}
+.categoryIcon[data-icon="reprisal"] {
   --icon-color: #ff9a3c;
 }
-.categoryIcon[data-category="shotlock"] {
+.categoryIcon[data-icon="reprisal"]::before {
+  mask-image: url("./category-icons/reprisal.svg");
+}
+.categoryIcon[data-icon="shotlock"] {
   --icon-color: #c5ff5a;
 }
-.categoryIcon[data-category="dLink"] {
+.categoryIcon[data-icon="shotlock"]::before {
+  mask-image: url("./category-icons/shotlock.svg");
+}
+.categoryIcon[data-icon="dLink"] {
   --icon-color: #ffffff;
 }
-.categoryIcon[data-category="finish"] {
+.categoryIcon[data-icon="dLink"]::before {
+  mask-image: url("./category-icons/dLink.svg");
+}
+.categoryIcon[data-icon="finish"] {
   --icon-color: #ffd84a;
 }
-.categoryIcon[data-category="ability"] {
+.categoryIcon[data-icon="finish"]::before {
+  mask-image: url("./category-icons/finish.svg");
+}
+.categoryIcon[data-icon="ability"] {
   --icon-color: #a6f4ff;
+}
+.categoryIcon[data-icon="ability"]::before {
+  mask-image: url("./category-icons/ability.svg");
 }
 
 /* A crystal bar has the neutral color and more space before the gem. */
@@ -86,11 +126,8 @@
 }
 
 @media (forced-colors: active) {
-  .categoryIcon {
-    stroke: CanvasText;
-  }
-
-  .iconFill {
-    fill: CanvasText;
+  .categoryIcon::before {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }

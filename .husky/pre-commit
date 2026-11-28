@@ -1,3 +1,5 @@
+# Optimize the staged SVG files in place with svgo, then stage the optimized files again.
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.svg' | xargs -0 -r sh -c 'svgo --quiet -- "$@" && git add -- "$@"' svgo
 biome check --staged --no-errors-on-unmatched
 next typegen
 tsc --noEmit

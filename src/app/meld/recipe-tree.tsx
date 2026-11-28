@@ -77,7 +77,7 @@ function TreeNodeRow({
             }
             onClick={onToggle}
           >
-            <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+            {open ? "▾" : "▸"}
           </button>
         ) : (
           <span className={styles.toggleSpacer} aria-hidden="true" />
