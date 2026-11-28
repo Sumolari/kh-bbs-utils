@@ -7,8 +7,6 @@ const lanIpv4Addresses = Object.values(networkInterfaces())
   .map((address) => address?.address as string);
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   reactCompiler: true,
   allowedDevOrigins: [...lanIpv4Addresses, hostname(), `${hostname()}.local`],
   experimental: {

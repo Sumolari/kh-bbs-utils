@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { dictionaryFor } from "../../dictionary";
 import { isLanguage, LANGUAGES } from "../../i18n";
 import { THEME_INIT_SCRIPT } from "../../theme-script";
+import { InlineScript } from "../ui/inline-script";
 import "./globals.css";
 import { I18nProvider } from "./i18n-provider";
 
@@ -26,13 +28,10 @@ export default async function RootLayout({
     // The theme script changes data-theme on <html> before React hydrates.
     <html lang={lang} suppressHydrationWarning>
       <head>
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: constant script from src/theme.ts, no user input.
-          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-        />
+        <InlineScript code={THEME_INIT_SCRIPT} />
       </head>
       <body>
-        <I18nProvider lang={lang}>{children}</I18nProvider>
+        <I18nProvider dictionary={dictionaryFor(lang)}>{children}</I18nProvider>
       </body>
     </html>
   );

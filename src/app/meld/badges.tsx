@@ -1,7 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { cx } from "@/app/ui/class-names";
 import { COMMAND_CATEGORIES } from "@/data/command-categories";
-import { COMMAND_CATEGORY_NAMES } from "@/data/command-names";
 import type {
   CommandCategory,
   CommandId,
@@ -27,8 +26,8 @@ export function CategoryIcon({ category }: { category: CommandCategory }) {
 }
 
 export function CategoryName({ category }: { category: CommandCategory }) {
-  const { lang } = useNames();
-  return <>{COMMAND_CATEGORY_NAMES[category][lang]}</>;
+  const names = useNames();
+  return <>{names.category(category)}</>;
 }
 
 /** A crystal in the same bar shape as a command; `children` go at the round end (inventory controls). */

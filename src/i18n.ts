@@ -1,7 +1,13 @@
 import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
-import { CharacterId } from "./data/types";
-import { UI_EN, UI_ES } from "./ui-strings";
+import type {
+  CharacterId,
+  CommandCategory,
+  CommandId,
+  SkillId,
+  SkillIngredientId,
+} from "./data/types";
+import type { UI_ES } from "./ui-strings";
 
 export const LANGUAGES = ["en", "es"] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -11,46 +17,31 @@ export function isLanguage(value: string): value is Language {
   return (LANGUAGES as readonly string[]).includes(value);
 }
 
-export const resources = {
-  en: {
-    language: {
-      en: "English",
-      es: "Spanish",
-    },
-    character: {
-      [CharacterId.aqua]: "Aqua",
-      [CharacterId.terra]: "Terra",
-      [CharacterId.ventus]: "Ventus",
-    },
-    ui: UI_EN,
-  },
-  es: {
-    language: {
-      en: "Inglés",
-      es: "Español",
-    },
-    character: {
-      [CharacterId.aqua]: "Aqua",
-      [CharacterId.terra]: "Terra",
-      [CharacterId.ventus]: "Ventus",
-    },
-    ui: UI_ES,
-  },
-} as const satisfies Record<
-  Language,
-  {
-    language: Record<Language, string>;
-    character: Record<CharacterId, string>;
-    ui: Record<keyof typeof UI_ES, string>;
-  }
->;
+/**
+ * All the text of the page in one language. The server builds it (src/dictionary.ts) and gives it to
+ * the client, so the browser gets only the language of the page.
+ */
+export interface Dictionary {
+  lang: Language;
+  language: Record<Language, string>;
+  character: Record<CharacterId, string>;
+  ui: Record<keyof typeof UI_ES, string>;
+  commands: Record<CommandId, string>;
+  categories: Record<CommandCategory, string>;
+  skills: Record<SkillId, string>;
+  crystals: Record<SkillIngredientId, string>;
+}
 
-export function createI18n(lng: Language) {
+/** The i18next namespaces: the parts of the dictionary that t() reads. */
+export type I18nResources = Pick<Dictionary, "language" | "character" | "ui">;
+
+export function createI18n({ lang, language, character, ui }: Dictionary) {
+  const resources: I18nResources = { language, character, ui };
   const instance = createInstance();
   instance.use(initReactI18next).init({
-    resources,
-    lng,
-    fallbackLng: DEFAULT_LANGUAGE,
+    resources: { [lang]: resources },
+    lng: lang,
+    fallbackLng: false,
     initAsync: false,
     interpolation: {
       escapeValue: false,

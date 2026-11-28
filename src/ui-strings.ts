@@ -1,6 +1,5 @@
 export const UI_ES = {
   appTitle: "Combinaciones de Birth by Sleep",
-  loading: "Cargando…",
   character: "Personaje",
   characterDeselectHint: "Pulsa el personaje seleccionado para quitarlo.",
   showLow: "Mostrar recetas por debajo del {{limit}} %",
@@ -114,7 +113,6 @@ export const UI_ES = {
 
 export const UI_EN: Record<keyof typeof UI_ES, string> = {
   appTitle: "Birth by Sleep melding",
-  loading: "Loading…",
   character: "Character",
   characterDeselectHint: "Press the selected character to clear it.",
   showLow: "Show recipes below {{limit}}%",
