@@ -1,0 +1,4 @@
+biome check --staged --no-errors-on-unmatched
+next typegen
+tsc --noEmit
+playwright test --pass-with-no-tests
