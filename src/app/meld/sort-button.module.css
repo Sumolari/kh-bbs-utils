@@ -1,0 +1,33 @@
+.sortButton {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-s);
+  width: 100%;
+  min-height: var(--target-size);
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sortButton[data-sorted] {
+  color: var(--kh-yellow);
+}
+
+.sortIcon {
+  font-size: var(--font-size-2xs);
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .sortButton:hover {
+    color: var(--kh-yellow);
+  }
+}

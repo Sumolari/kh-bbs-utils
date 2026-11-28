@@ -1,0 +1,43 @@
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.characterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 26px;
+  padding: 1px 10px 1px 6px;
+  white-space: nowrap;
+  font-size: var(--font-size-s);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: var(--slot-plain);
+  border: 1px solid var(--slot-border);
+  border-left: 4px solid var(--character-color, var(--kh-yellow));
+  border-radius: 4px 999px 999px 4px;
+}
+
+.characterPill[data-low] {
+  color: #ffc861;
+}
+
+.characterPill[data-character="aqua"] {
+  --character-color: var(--character-aqua);
+}
+
+.characterPill[data-character="terra"] {
+  --character-color: var(--character-terra);
+}
+
+.characterPill[data-character="ventus"] {
+  --character-color: var(--character-ventus);
+}
+
+.pillPortrait {
+  width: auto;
+  height: 20px;
+}

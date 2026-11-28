@@ -1,0 +1,123 @@
+/* The menu buttons of Kingdom Hearts: a black pill, red (or another tint) when it has the cursor. */
+.button {
+  /* The darkest stop of each tint keeps white text over 4.5:1. */
+  --tint-fill: linear-gradient(180deg, #d01810 0%, #b80c08 45%, #a00806 100%);
+  --tint-rim: #ff3d33;
+  --tint-glow: rgb(255 60 40 / 0.55);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  min-height: 40px;
+  padding: 6px 32px;
+  font: inherit;
+  font-size: var(--font-size-l);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  color: var(--color-on-bar);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+  background: linear-gradient(180deg, #2c2c30 0%, #0a0a0b 30%, #000 100%);
+  border: 2px solid #1c1c20;
+  border-top-color: #4a4a50;
+  border-radius: var(--radius-round);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.45);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button[data-tint="green"] {
+  --tint-fill: linear-gradient(180deg, #1a7f35 0%, #15702e 45%, #0f5a24 100%);
+  --tint-rim: #4ee07a;
+  --tint-glow: rgb(60 220 110 / 0.55);
+}
+
+/* Red also at rest: a delete action must look different from the others before the cursor is on it. */
+.button[data-tint="danger"] {
+  --tint-fill: linear-gradient(180deg, #e0261c 0%, #c4160f 45%, #a10c08 100%);
+  --tint-rim: #ff6b5e;
+  --tint-glow: rgb(255 70 50 / 0.6);
+  background: linear-gradient(180deg, #8a1a14 0%, #5c0d0a 30%, #420807 100%);
+  border-color: #3a0806;
+  border-top-color: #b4372f;
+}
+
+.button[data-size="small"] {
+  min-height: 34px;
+  padding: 2px 22px;
+  font-size: var(--font-size-m);
+}
+
+/* The border width does not change, so the button does not move. */
+.button:focus-visible,
+.button:active,
+.button:has(input:focus-visible) {
+  background: var(--tint-fill);
+  border-color: var(--tint-rim);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    0 0 10px var(--tint-glow);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--tint-fill);
+    border-color: var(--tint-rim);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.35),
+      0 0 10px var(--tint-glow);
+  }
+}
+
+/* The chosen option: the glowing orange dot at the right end, as the game marks a setting. */
+.button[aria-current="true"]::after,
+.button[aria-pressed="true"]::after,
+.button:has(> input:checked)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    #fff3b0 0%,
+    #ffb020 45%,
+    #ff6a00 100%
+  );
+  box-shadow: 0 0 6px 2px rgb(255 150 30 / 0.8);
+  transform: translateY(-50%);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--target-size);
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+
+  .button:focus-visible,
+  .button:has(input:focus-visible) {
+    outline: var(--forced-ring);
+    outline-offset: 2px;
+  }
+
+  .button[aria-current="true"]::after,
+  .button[aria-pressed="true"]::after,
+  .button:has(> input:checked)::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

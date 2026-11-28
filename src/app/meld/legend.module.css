@@ -1,0 +1,48 @@
+.legend {
+  padding: 4px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.legend[open] {
+  padding-bottom: 12px;
+}
+
+.legendList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding-left: 18px;
+}
+
+.legendList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+/* The same look as the inventory controls in a command bar, on its own dark bar. */
+.legendStepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 2px;
+  background: var(--slot-plain);
+  border: 1px solid var(--slot-border);
+  border-radius: var(--radius-round);
+}
+
+.legendHeading {
+  margin: 12px 0 6px 18px;
+  font-size: var(--font-size-base);
+}
+
+.legendCategories {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  padding-left: 18px;
+}

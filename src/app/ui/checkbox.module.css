@@ -1,0 +1,14 @@
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-m);
+  min-height: var(--target-size);
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

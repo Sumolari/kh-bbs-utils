@@ -1,61 +1,89 @@
 .page {
-  --background: #fafafa;
-  --foreground: #fff;
-
-  --text-primary: #000;
-  --text-secondary: #666;
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
-
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background-color: var(--background);
+}
+
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m) var(--space-4xl);
+  width: 100%;
+  max-width: 1280px;
+  padding: 10px 24px 0;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.themeSwitch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Smaller than the default button; the right padding leaves room for the chosen-option dot. */
+.nav .languageLink,
+.themeSwitch .themeOption {
+  min-height: 36px;
+  padding: 4px 28px 4px 16px;
+  font-size: var(--font-size-m);
+}
+
+.themeOption input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Fonts put the letters at different heights in the line box (Segoe UI, Arial Narrow, Avenir).
+   Trimmed to cap height and baseline, the text box centers the icon on the letters. */
+.labelText {
+  text-box: trim-both cap alphabetic;
+}
+
+.themeIcon {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
 }
 
 .main {
   display: flex;
   flex: 1;
   width: 100%;
-  max-width: 800px;
+  max-width: 1280px;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  background-color: var(--foreground);
-  padding: 120px 60px;
-}
-
-.nav {
-    display: flex;
-    flex-direction: row;
-    gap: 12px;
-    padding: 12px 0;
-}
-
-.active {
-    color: var(--text-secondary);
+  padding: 8px 24px 48px;
 }
 
 @media (max-width: 600px) {
+  .topBar,
   .main {
-    padding: 48px 24px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .page {
-    --background: #000;
-    --foreground: #000;
-
-    --text-primary: #ededed;
-    --text-secondary: #999;
-
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
+@media (pointer: coarse) {
+  .nav .languageLink,
+  .themeSwitch .themeOption {
+    min-height: var(--target-size);
   }
 }

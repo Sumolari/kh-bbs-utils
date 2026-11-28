@@ -1,0 +1,78 @@
+/*
+ * The shapes of the game menus, each defined once. A component adds the shape class next to its own
+ * class. A shape with a clipped background draws that background on ::before: a clip on the element
+ * itself would also cut its focus ring and the focus rings of the buttons inside it.
+ */
+
+/* Slanted right end (section headers, tabs): --slant is the width of the slant. */
+.slant,
+.slantBefore::before {
+  clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+}
+
+/* Diagonal top-left corner (command bars, highlighted options, frame tabs): --cut is its size. */
+.cut,
+.cutBefore::before {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+}
+
+/* The clip removes the border on the diagonal, so this line draws it again in --pill-border. */
+.cutLine::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--cut) - 1px);
+  left: -1px;
+  width: calc(var(--cut) * 1.4143);
+  height: 1px;
+  background: var(--pill-border);
+  transform: rotate(-45deg);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/*
+ * Diagonal corners on all four sides (frames, recipe cards, the recipe table). The component sets
+ * --corner (the size), --frame-width and --frame-border. ::before is the border color, ::after the
+ * fill inside it, both clipped to the same shape. The inner cut is smaller by the border width
+ * × (√2 − 1), so the border has the same width on the diagonals. The fill is opaque: the panel color
+ * is partly transparent, so it goes over the solid page color.
+ */
+.chamferBox {
+  position: relative;
+  isolation: isolate;
+}
+
+.chamferBox::before,
+.chamferBox::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.chamferBox::before {
+  --c: var(--corner);
+  inset: 0;
+  background: var(--frame-border);
+}
+
+.chamferBox::after {
+  --c: calc(var(--corner) - var(--frame-width) * 0.4142);
+  inset: var(--frame-width);
+  background: var(--panel-opaque);
+}
+
+/* --c is the size of the corners: the box sets it, or a scroll area inside it sets it to the inner size. */
+.chamfer,
+.chamferBox::before,
+.chamferBox::after {
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}

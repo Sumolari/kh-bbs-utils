@@ -1,0 +1,41 @@
+.warning {
+  padding: 8px 12px;
+  border-left: 4px solid var(--low);
+  background: color-mix(in srgb, var(--low) 14%, transparent);
+  border-radius: var(--radius-xs);
+}
+
+.crystalChoice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  border: none;
+}
+
+.crystalChoice legend {
+  font-weight: var(--font-weight-bold);
+  margin-bottom: 6px;
+}
+
+.radioRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-l);
+  min-height: var(--target-size);
+  padding: 2px 10px;
+  border-radius: 6px 999px 999px 6px;
+  cursor: pointer;
+}
+
+.radioRow:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 4px 0 0 var(--rule);
+}
+
+.radioRow input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

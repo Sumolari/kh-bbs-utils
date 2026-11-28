@@ -1,0 +1,188 @@
+/*
+ * The command bars of the game: a diagonal top-left corner and a round right end. --slot is the bar
+ * color: the global [data-category] rules set it for each command type, otherwise it is purple.
+ */
+:where(.commandLabel) {
+  --slot: var(--slot-other);
+}
+
+.commandLabel {
+  --pill-border: var(--slot-border);
+  --cut: 10px;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-s);
+  max-width: 100%;
+  min-height: 36px;
+  /* --pill-start: the space before the icon (a crystal bar sets more). */
+  padding: 2px 12px 2px var(--pill-start, 5px);
+  white-space: nowrap;
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  isolation: isolate;
+  /* Transparent: keeps the 1 px of the drawn border in the layout (the + button stays concentric). */
+  border: 1px solid transparent;
+}
+
+.commandLabel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--slot);
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-bar);
+}
+
+/* Same space at the right and at the top and bottom: the + button is concentric with the round end. */
+.commandLabel:has(> .stepper) {
+  padding-right: 2px;
+}
+
+/* An applied table filter: purple for all types, so it is not mistaken for a command in the table. */
+.commandLabel[data-tint="other"] {
+  --slot: var(--slot-other);
+}
+
+/* A smaller bar for table cells. The height follows the buttons, so a switch in the bar is concentric. */
+.commandLabel[data-size="small"] {
+  --cut: 8px;
+  gap: var(--space-xs);
+  min-height: calc(var(--stepper-size) + 6px);
+  padding-left: 4px;
+}
+
+.commandLabel[data-size="small"] .commandName {
+  font-size: var(--font-size-xs);
+}
+
+.commandLabel[data-size="small"] > svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Inside the bar: the clip would hide a ring outside it. */
+.commandLabel[data-owned] {
+  --pill-border: var(--kh-yellow);
+}
+
+.commandLabel[data-owned]::before {
+  box-shadow: inset 0 0 0 1px var(--kh-yellow);
+}
+
+.commandLabel[data-owned]::after {
+  height: 2px;
+}
+
+.commandName {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-l);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-left: 4px;
+}
+
+/* Wide content (the level circles) needs more room from the − and + buttons. */
+.stepper[data-wide] {
+  gap: var(--space-s);
+}
+
+.stepperButton {
+  width: var(--stepper-size);
+  height: var(--stepper-size);
+  font: inherit;
+  font-weight: var(--font-weight-heavy);
+  color: var(--color-on-bar);
+  background: var(--color-bar-button);
+  border: 1px solid var(--color-bar-button-border);
+  border-radius: var(--radius-round);
+  cursor: pointer;
+}
+
+.stepperButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A picture of a button (the legend). */
+span.stepperButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.count,
+.countOwned {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+  color: rgb(255 255 255 / 0.8);
+}
+
+.countOwned {
+  color: var(--kh-yellow);
+}
+
+/* The round on/off mark: same size and place as the + button, so it is concentric with the round end. */
+.toggleMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--stepper-size);
+  height: var(--stepper-size);
+  font-weight: var(--font-weight-heavy);
+  color: var(--color-on-bar);
+  background: rgb(0 0 0 / 0.35);
+  border: 2px solid var(--color-bar-button-border);
+  border-radius: var(--radius-round);
+}
+
+.toggleMark[data-on] {
+  color: var(--color-on-highlight);
+  text-shadow: none;
+  background: var(--kh-yellow);
+  border-color: var(--kh-yellow);
+}
+
+/* A switch button that only shows its mark. */
+.toggleButton {
+  /* Flex: no text line, so the button is as tall as its mark and the mark stays centered. */
+  display: flex;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: none;
+  border-radius: var(--radius-round);
+  cursor: pointer;
+}
+
+/* The mark also shows the focus of a hidden checkbox in its label (the filter options). */
+.toggleButton:focus-visible,
+label:has(> input:focus-visible) .toggleMark {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .stepperButton:not(:disabled):hover,
+  .toggleButton:hover .toggleMark,
+  label:hover .toggleMark {
+    filter: brightness(1.18);
+    box-shadow: var(--ring-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  .commandLabel,
+  .commandLabel[data-owned] {
+    --pill-border: CanvasText;
+  }
+}

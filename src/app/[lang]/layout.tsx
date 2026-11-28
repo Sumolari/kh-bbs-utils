@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLanguage, LANGUAGES } from "../../i18n";
+import { THEME_INIT_SCRIPT } from "../../theme-script";
 import "./globals.css";
 import { I18nProvider } from "./i18n-provider";
 
@@ -10,7 +11,8 @@ export async function generateStaticParams() {
 
 export const metadata: Metadata = {
   title: "Birth By Sleep Melding Database",
-  description: "Just a small database of Birth By Sleep (Kingdom Hearts) melding",
+  description:
+    "Just a small database of Birth By Sleep (Kingdom Hearts) melding",
 };
 
 export default async function RootLayout({
@@ -21,7 +23,14 @@ export default async function RootLayout({
   if (!isLanguage(lang)) notFound();
 
   return (
-    <html lang={lang}>
+    // The theme script changes data-theme on <html> before React hydrates.
+    <html lang={lang} suppressHydrationWarning>
+      <head>
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: constant script from src/theme.ts, no user input.
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+      </head>
       <body>
         <I18nProvider lang={lang}>{children}</I18nProvider>
       </body>

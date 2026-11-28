@@ -1,0 +1,27 @@
+.disclosure summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--font-size-m);
+  color: var(--muted);
+}
+
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure summary::before {
+  content: "▸";
+  margin-right: 6px;
+}
+
+.disclosure[open] summary::before {
+  content: "▾";
+}
+
+.disclosure[data-tone="warning"] summary {
+  color: var(--low);
+  font-weight: var(--font-weight-bold);
+}

@@ -1,0 +1,121 @@
+.tree,
+.recipeList,
+.ingredients {
+  list-style: none;
+}
+
+/* The two ingredients of a recipe in a table cell must not touch. */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/*
+ * The expand button is a square as tall as its command bar: 36 px (the bar's min-height), or with
+ * inventory controls the stepper button plus 2 px padding and 1 px border at the top and bottom.
+ * The value is on the node, so the recipe list under it can line up with the command bar too.
+ */
+.node {
+  --bar-height: 36px;
+  --head-gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.node[data-controls] {
+  --bar-height: calc(var(--stepper-size) + 6px);
+}
+
+.nodeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* The expand button never goes to another line than its command. */
+.nodeHead {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--head-gap);
+}
+
+.toggle {
+  flex-shrink: 0;
+  width: var(--bar-height);
+  height: var(--bar-height);
+  padding: 0;
+  font-size: var(--font-size-base);
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: var(--slot-plain);
+  border: 1px solid var(--slot-border);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.toggleSpacer {
+  flex-shrink: 0;
+  width: var(--bar-height);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    filter: brightness(1.18);
+    box-shadow: var(--ring-hover);
+  }
+}
+
+.tag {
+  padding: 2px 10px;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-xs);
+  color: var(--muted);
+  border: 1px dashed var(--panel-border);
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* The line starts under the middle of the expand button; the recipes start where the command bar starts. */
+.recipeList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  margin-left: calc(var(--bar-height) / 2 - 1px);
+  padding-left: calc(var(--bar-height) / 2 - 1px + var(--head-gap));
+  border-left: 2px solid var(--rule);
+}
+
+/* A recipe card with diagonal corners (shapes.chamferBox). */
+.recipeNode {
+  --corner: 12px;
+  --frame-width: 2px;
+  --frame-border: var(--panel-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: 12px 14px;
+}
+
+.recipeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m) var(--space-xl);
+}
+
+.ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.hiddenNote {
+  color: var(--muted);
+  font-size: var(--font-size-s);
+  font-style: italic;
+  padding-left: 36px;
+}

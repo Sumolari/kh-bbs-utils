@@ -1,0 +1,163 @@
+/*
+ * The framed panels of the game menus. The tab row starts 40 px in; every tab is a rectangle with a
+ * diagonal top-left corner (shapes.cutBefore).
+ */
+.framed {
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * Above the frame, so the frame does not cover the lower part of a tab's focus ring. The tabs cover the
+ * 3 px top border of the frame: no seam at half-pixel positions, and the selected tab joins the border.
+ */
+.frameTabs {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0;
+  min-width: 0;
+  padding-left: 40px;
+  border: none;
+}
+
+.frameTitle,
+.frameTab {
+  --cut: 10px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px 20px 5px 18px;
+  font: inherit;
+  font-size: var(--font-size-l);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: none;
+  border: none;
+}
+
+.frameTitle {
+  z-index: 1;
+  margin-bottom: -3px;
+  align-self: flex-start;
+  margin-left: 40px;
+}
+
+.frameTitleTab {
+  font-size: var(--font-size-l);
+}
+
+.frameTab {
+  cursor: pointer;
+}
+
+.frameTitle::before,
+.frameTab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--table-header);
+}
+
+/* An unselected tab is darker; a thin line marks where the next tab starts. */
+.frameTab::before {
+  background: var(--frame-tab-off);
+  box-shadow: inset -1px 0 0 var(--color-bar-divider);
+}
+
+/* The selected tab has the frame color, so it joins the frame. */
+.frameTab[aria-pressed="true"]::before {
+  background: var(--table-header);
+}
+
+.iconTab {
+  min-width: 48px;
+  padding: 5px 14px;
+}
+
+@media (hover: hover) {
+  .frameTab[aria-pressed="false"]:hover {
+    filter: brightness(1.3);
+  }
+}
+
+@media (pointer: coarse) {
+  .frameTab {
+    min-height: var(--target-size);
+  }
+}
+
+@media (forced-colors: active) {
+  .frameTab[aria-pressed="true"] {
+    outline: var(--forced-ring);
+    outline-offset: -3px;
+  }
+}
+
+/* A frame with diagonal corners (shapes.chamferBox). */
+.frame {
+  --corner: 14px;
+  --frame-width: 3px;
+  --frame-border: var(--table-header);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  padding: 17px 19px;
+}
+
+.categoryGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding-top: 6px;
+}
+
+.categoryHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  font-size: var(--font-size-base);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.inventoryList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-m) var(--space-2xl);
+}
+
+.inventoryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 40px;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m) var(--space-2xl);
+}
+
+.filterRow > input {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}

@@ -1,0 +1,17 @@
+.linkButton {
+  min-height: 36px;
+  padding: 0 4px;
+  font: inherit;
+  color: var(--help-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.linkButton:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
