@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import shapes from "@/app/ui/shapes.module.css";
@@ -10,7 +10,6 @@ import type { CharacterId } from "@/data/types";
 import { type CharacterRecipe, getMeldData } from "@/meld/character-data";
 import {
   type MeldUrlPatch,
-  type MeldUrlState,
   parseUrlState,
   type Tab,
   urlStateToSearch,
@@ -27,30 +26,18 @@ import { MeldDialog } from "./meld-dialog";
 
 function useUrlState() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const state = parseUrlState(new URLSearchParams(searchParams.toString()));
-  const currentSearch = urlStateToSearch(state);
 
-  // router.push updates the URL later. Two fast changes must build on each other, not on the last render.
-  const pending = useRef<{ search: string; state: MeldUrlState }[]>([]);
-  useEffect(() => {
-    const index = pending.current.findIndex(
-      (entry) => entry.search === currentSearch,
-    );
-    // Not found: the URL changed from outside (for example the Back button).
-    pending.current = index === -1 ? [] : pending.current.slice(index + 1);
-  }, [currentSearch]);
-
+  // pushState changes the URL without a server request. It changes window.location at once, but
+  // useSearchParams only in a later render, so two fast changes build on window.location.
   const navigate = (patch: MeldUrlPatch) => {
-    const base = pending.current.at(-1)?.state ?? state;
+    const base = parseUrlState(new URLSearchParams(window.location.search));
     const next = {
       ...base,
       ...(typeof patch === "function" ? patch(base) : patch),
     };
-    const search = urlStateToSearch(next);
-    pending.current = [...pending.current, { search, state: next }];
-    router.push(pathname + search, { scroll: false });
+    window.history.pushState(null, "", pathname + urlStateToSearch(next));
   };
   return { state, navigate };
 }
