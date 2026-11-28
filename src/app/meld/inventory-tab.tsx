@@ -9,7 +9,6 @@ import { Stack } from "@/app/ui/stack";
 import { TextInput } from "@/app/ui/text-input";
 import { VisuallyHidden, visuallyHidden } from "@/app/ui/visually-hidden";
 import { UNTRACKED_CATEGORIES } from "@/data/ability-levels";
-import { COMMAND_CATEGORY_NAMES } from "@/data/command-names";
 import {
   ALL_COMMAND_CATEGORIES,
   ALL_SKILL_INGREDIENT_IDS,
@@ -160,7 +159,7 @@ export function InventoryTab() {
               type="button"
               className={cx(styles.frameTab, styles.iconTab, shapes.cutBefore)}
               aria-pressed={typeFilter === category}
-              title={COMMAND_CATEGORY_NAMES[category][names.lang]}
+              title={names.category(category)}
               onClick={() => setTypeFilter(category)}
             >
               <CategoryIcon category={category} />

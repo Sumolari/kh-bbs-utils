@@ -233,3 +233,59 @@ test.describe("acknowledgements", () => {
     ).toHaveAttribute("aria-selected", "true");
   });
 });
+
+test.describe("server rendering", () => {
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("the recipes table is in the HTML", async ({ page }) => {
+      await page.goto("/es");
+      await expect(page.getByText(/Cargando/)).toHaveCount(0);
+      await expect(
+        page.getByRole("tab", { name: "Recetas", selected: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("columnheader", { name: /Resultado/ }),
+      ).toBeVisible();
+    });
+
+    test("the URL selects the character and the tab", async ({ page }) => {
+      await page.goto("/en?character=terra&tab=inventory");
+      await expect(page.locator("[data-character=terra] input")).toBeChecked();
+      await expect(
+        page.getByRole("tab", { name: "Inventory", selected: true }),
+      ).toBeVisible();
+    });
+  });
+
+  test("the page hydrates without errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    for (const url of ["/es", "/es?character=terra", "/en?tab=credits"]) {
+      await page.goto(url);
+      await page.waitForLoadState("networkidle");
+    }
+    // A language change renders the page again in the browser only.
+    await page.getByRole("link", { name: "Spanish" }).click();
+    await expect(page).toHaveURL(/\/es\?tab=credits/);
+    await page.waitForLoadState("networkidle");
+    expect(errors).toEqual([]);
+  });
+
+  test("the page loads only the text of its language", async ({ page }) => {
+    const scripts: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (response.request().resourceType() === "script")
+        scripts.push(response.text().catch(() => ""));
+    });
+    await page.goto("/es");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("tab", { name: "Recetas" })).toBeVisible();
+    // "Clear all filters" is the English text of "Quitar todos los filtros": no script has it.
+    for (const script of await Promise.all(scripts))
+      expect(script).not.toContain("Clear all filters");
+  });
+});

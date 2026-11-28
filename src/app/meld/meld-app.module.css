@@ -28,13 +28,3 @@
   background: var(--header-red);
   border-radius: 6px 0 0 6px;
 }
-
-/* The help bar at the bottom of the game menus. */
-.empty {
-  padding: 14px 18px;
-  font-size: var(--font-size-2xl);
-  color: var(--help-text);
-  background: var(--panel);
-  border-top: 2px solid var(--panel-border);
-  border-radius: 0 0 var(--radius) var(--radius);
-}

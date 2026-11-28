@@ -1,6 +1,4 @@
-import { SKILL_INGREDIENT_NAMES } from "@/data/crystal-skills";
 import { ALL_SKILL_INGREDIENT_IDS, type SkillIngredientId } from "@/data/types";
-import type { Language } from "@/i18n";
 
 // The word that tells the crystals apart: "Cristal de fuerza" -> "fuerza", "Pulsing Crystal" -> "Pulsing".
 const GENERIC_WORDS = new Set(["cristal", "crystal", "de"]);
@@ -14,11 +12,11 @@ function keyWord(name: string) {
 
 /** One letter for each crystal, or more letters when two crystals start with the same letters. */
 export function crystalInitials(
-  lang: Language,
+  crystalName: (id: SkillIngredientId) => string,
 ): Record<SkillIngredientId, string> {
   const words = ALL_SKILL_INGREDIENT_IDS.map((id) => ({
     id,
-    word: keyWord(SKILL_INGREDIENT_NAMES[id][lang]),
+    word: keyWord(crystalName(id)),
   }));
   const result = {} as Record<SkillIngredientId, string>;
   for (const { id, word } of words) {

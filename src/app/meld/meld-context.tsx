@@ -1,14 +1,12 @@
 import { createContext, type PropsWithChildren, use } from "react";
-import { useTranslation } from "react-i18next";
-import { COMMAND_NAMES } from "@/data/command-names";
-import { SKILL_INGREDIENT_NAMES, SKILLS } from "@/data/crystal-skills";
+import { useDictionary } from "@/app/[lang]/i18n-provider";
 import type {
   CharacterId,
+  CommandCategory,
   CommandId,
   SkillId,
   SkillIngredientId,
 } from "@/data/types";
-import { isLanguage, type Language } from "@/i18n";
 import type { CharacterRecipe, MeldData } from "@/meld/character-data";
 import type { CharacterInventory } from "@/meld/inventory";
 import { setInventory, useInventory } from "@/meld/inventory-store";
@@ -58,12 +56,12 @@ export function useMeld() {
 }
 
 export function useNames() {
-  const { i18n } = useTranslation();
-  const lang: Language = isLanguage(i18n.language) ? i18n.language : "es";
+  const { lang, commands, categories, skills, crystals } = useDictionary();
   return {
     lang,
-    command: (id: CommandId) => COMMAND_NAMES[id][lang],
-    skill: (id: SkillId) => SKILLS[id][lang],
-    crystal: (id: SkillIngredientId) => SKILL_INGREDIENT_NAMES[id][lang],
+    command: (id: CommandId) => commands[id],
+    category: (id: CommandCategory) => categories[id],
+    skill: (id: SkillId) => skills[id],
+    crystal: (id: SkillIngredientId) => crystals[id],
   };
 }

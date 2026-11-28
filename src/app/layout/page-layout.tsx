@@ -5,8 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { type PropsWithChildren, type ReactNode, Suspense, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonClassName } from "@/app/ui/button";
+import { InlineScript } from "@/app/ui/inline-script";
 import { LANGUAGES, type Language } from "@/i18n";
 import { setTheme, THEMES, type Theme, useTheme } from "@/theme";
+import { THEME_SWITCH_SCRIPT } from "@/theme-script";
 import styles from "./page-layout.module.css";
 
 function LanguageLinks({ search }: { search: string }) {
@@ -22,6 +24,8 @@ function LanguageLinks({ search }: { search: string }) {
     <Link
       key={lang}
       href={hrefFor(lang)}
+      // The other language loads in the background, so a change of language is fast.
+      prefetch={i18n.language !== lang}
       lang={lang}
       aria-current={i18n.language === lang ? "true" : undefined}
       className={`${buttonClassName} ${styles.languageLink}`}
@@ -83,26 +87,30 @@ function ThemeSwitch() {
   // Next.js keeps the previous page hidden in the document: a shared radio name would uncheck this group.
   const name = useId();
   return (
-    <fieldset className={styles.themeSwitch}>
-      <legend className={styles.visuallyHidden}>{t(($) => $.theme)}</legend>
-      {THEMES.map((value) => (
-        <label
-          key={value}
-          className={`${buttonClassName} ${styles.themeOption}`}
-        >
-          <input
-            type="radio"
-            name={name}
-            checked={theme === value}
-            onChange={() => setTheme(value)}
-          />
-          <ThemeIcon name={value} />
-          <span className={styles.labelText}>
-            {t(($) => $[THEME_LABELS[value]])}
-          </span>
-        </label>
-      ))}
-    </fieldset>
+    <>
+      <fieldset className={styles.themeSwitch}>
+        <legend className={styles.visuallyHidden}>{t(($) => $.theme)}</legend>
+        {THEMES.map((value) => (
+          <label
+            key={value}
+            className={`${buttonClassName} ${styles.themeOption}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              checked={theme === value}
+              onChange={() => setTheme(value)}
+            />
+            <ThemeIcon name={value} />
+            <span className={styles.labelText}>
+              {t(($) => $[THEME_LABELS[value]])}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <InlineScript code={THEME_SWITCH_SCRIPT} />
+    </>
   );
 }
 

@@ -55,11 +55,6 @@ function useUrlState() {
   return { state, navigate };
 }
 
-export function MeldAppFallback() {
-  const { t } = useTranslation("ui");
-  return <p className={styles.empty}>{t(($) => $.loading)}</p>;
-}
-
 // Next.js keeps the previous page hidden in the document, so ids, radio names and queries must be local to this page.
 const FOCUS_SELECTORS = {
   selectedCharacter: "[data-character] input:checked",

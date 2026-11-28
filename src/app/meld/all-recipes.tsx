@@ -62,7 +62,7 @@ export function AllRecipes({
   const meld = useOptionalMeld();
   const character = meld?.character;
   const captionId = useId();
-  const initials = crystalInitials(names.lang);
+  const initials = crystalInitials(names.crystal);
   const [chosenSort, setSort] = useState<Sort<SortKey>>(DEFAULT_SORT);
   // With a character there is no success column, so its sort does not apply.
   const sort =
