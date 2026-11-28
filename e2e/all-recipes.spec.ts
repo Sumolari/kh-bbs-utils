@@ -197,6 +197,22 @@ test.describe("recipes table without a character", () => {
     ).toBeVisible();
   });
 
+  test("the clear button is on the line of the filter search, after it", async ({
+    page,
+  }) => {
+    const search = await openFilter(page, "Resultado");
+    const clear = page.getByRole("button", { name: "Quitar este filtro" });
+    const [searchBox, clearBox] = [
+      await search.boundingBox(),
+      await clear.boundingBox(),
+    ];
+    if (!searchBox || !clearBox) throw new Error("No boxes");
+    expect(clearBox.x).toBeGreaterThanOrEqual(searchBox.x + searchBox.width);
+    const middle = (box: { y: number; height: number }) =>
+      box.y + box.height / 2;
+    expect(Math.abs(middle(clearBox) - middle(searchBox))).toBeLessThan(2);
+  });
+
   test("applied filter pills are purple for all command types", async ({
     page,
   }) => {

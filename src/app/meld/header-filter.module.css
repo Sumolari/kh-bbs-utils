@@ -54,6 +54,18 @@
   gap: var(--space-m);
 }
 
+/* The search field and, after it on the same line, the button that clears the filter. */
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.filterBar > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* Options in columns, like the add-command list. The list shrinks when the panel has less space. */
 .filterOptions {
   display: grid;

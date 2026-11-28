@@ -26,5 +26,6 @@
   color: var(--color-on-bar);
   text-shadow: var(--text-outline);
   background: var(--header-red);
-  border-radius: 6px 0 0 6px;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
 }
