@@ -1,0 +1,97 @@
+.filterButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heavy);
+  color: var(--color-on-bar);
+  background: var(--color-bar-button);
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.filterButton[data-active] {
+  color: var(--color-on-highlight);
+  background: var(--kh-yellow);
+  border-color: var(--kh-yellow);
+}
+
+.filterButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.filterIcon {
+  width: 14px;
+  height: 14px;
+}
+
+/* A popover is display: none until it opens, so the layout goes only on the open state. */
+.filterPanel {
+  position: fixed;
+  inset: auto;
+  width: min(680px, calc(100vw - 16px));
+  margin: 0;
+  padding: 10px;
+  color: var(--foreground);
+  background: var(--panel-opaque);
+  border: 2px solid var(--panel-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+.filterPanel:popover-open {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+/* Options in columns, like the add-command list. The list shrinks when the panel has less space. */
+.filterOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-content: start;
+  gap: var(--space-s) var(--space-l);
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* One clickable pill: the hidden checkbox covers it, so a click anywhere toggles it. */
+.toggleOption {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+
+.toggleOption input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .filterButton:hover {
+    filter: brightness(1.2);
+  }
+}
+
+@media (pointer: coarse) {
+  .filterButton {
+    min-width: var(--target-size);
+    height: var(--target-size);
+  }
+}

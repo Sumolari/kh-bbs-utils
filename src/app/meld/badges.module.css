@@ -1,0 +1,96 @@
+.categoryIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--icon-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.75));
+}
+
+.iconFill {
+  fill: var(--icon-color);
+  stroke: none;
+}
+
+.categoryIcon[data-category="attack"] {
+  --icon-color: #ff9a1f;
+}
+.categoryIcon[data-category="magic"] {
+  --icon-color: #ff5ad9;
+}
+.categoryIcon[data-category="item"] {
+  --icon-color: #8dff7a;
+}
+.categoryIcon[data-category="support"] {
+  --icon-color: #ffa3d1;
+}
+.categoryIcon[data-category="movement"] {
+  --icon-color: #ffe14a;
+}
+.categoryIcon[data-category="defense"] {
+  --icon-color: #6fd2ff;
+}
+.categoryIcon[data-category="reprisal"] {
+  --icon-color: #ff9a3c;
+}
+.categoryIcon[data-category="shotlock"] {
+  --icon-color: #c5ff5a;
+}
+.categoryIcon[data-category="dLink"] {
+  --icon-color: #ffffff;
+}
+.categoryIcon[data-category="finish"] {
+  --icon-color: #ffd84a;
+}
+.categoryIcon[data-category="ability"] {
+  --icon-color: #a6f4ff;
+}
+
+/* A crystal bar has the neutral color and more space before the gem. */
+.crystalPill {
+  --slot: var(--slot-plain);
+  --pill-start: 11px;
+}
+
+.crystalGem {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  background: var(--gem);
+}
+
+.crystalGem[data-crystal="cristalPuro"] {
+  --gem: #e9f1ff;
+}
+.crystalGem[data-crystal="cristalTemporal"] {
+  --gem: #5fe3ff;
+}
+.crystalGem[data-crystal="cristalDeFuerza"] {
+  --gem: #ff5a4f;
+}
+.crystalGem[data-crystal="cristalDePoder"] {
+  --gem: #4f7dff;
+}
+.crystalGem[data-crystal="cristalVital"] {
+  --gem: #58e07a;
+}
+.crystalGem[data-crystal="cristalVoraz"] {
+  --gem: #c06bff;
+}
+.crystalGem[data-crystal="cristalHermanador"] {
+  --gem: #ffd84a;
+}
+
+@media (forced-colors: active) {
+  .categoryIcon {
+    stroke: CanvasText;
+  }
+
+  .iconFill {
+    fill: CanvasText;
+  }
+}

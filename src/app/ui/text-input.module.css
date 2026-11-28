@@ -1,0 +1,18 @@
+.input {
+  width: 100%;
+  min-height: var(--target-size);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--font-size-l);
+  color: var(--foreground);
+  background: var(--input-bg);
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius-field);
+  cursor: text;
+}
+
+.input:focus {
+  border-color: var(--focus);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 35%, transparent);
+}

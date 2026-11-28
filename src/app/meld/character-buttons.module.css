@@ -1,0 +1,112 @@
+/* Wider gap: the glow of the selected character must not touch the next button. */
+.characterButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-2xl);
+  border: none;
+}
+
+.segment {
+  position: relative;
+  cursor: pointer;
+}
+
+/* On the picker label, or on a small badge. */
+[data-character="aqua"]:is(.segment, .face) {
+  --character-color: var(--character-aqua);
+}
+
+[data-character="terra"]:is(.segment, .face) {
+  --character-color: var(--character-terra);
+}
+
+[data-character="ventus"]:is(.segment, .face) {
+  --character-color: var(--character-ventus);
+}
+
+/* The real radio covers its label, so a click anywhere selects it. */
+.segment input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The look of a character button: a dark bar with the character color at the left. */
+.face {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: 40px;
+  padding: 6px 18px;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-l);
+  white-space: nowrap;
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: var(--slot-plain);
+  border: 1px solid var(--slot-border);
+  border-left: 5px solid var(--character-color, var(--slot-border));
+  border-radius: 6px 999px 999px 6px;
+}
+
+/* The tint is mixed with dark blue, so the white text keeps its contrast in both themes. */
+.segment input:checked + .face {
+  background: color-mix(in srgb, var(--character-color) 55%, #071233);
+  border-color: var(--character-color);
+  box-shadow:
+    0 0 0 2px var(--character-color),
+    0 0 14px color-mix(in srgb, var(--character-color) 70%, transparent);
+}
+
+.segment input:checked + .face::before {
+  content: "✓";
+  font-weight: var(--font-weight-heavy);
+}
+
+.segment input:focus-visible + .face {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* A small, static version of a character button, to name a character in a text. */
+.face[data-size="small"] {
+  gap: var(--space-xs);
+  min-height: 26px;
+  padding: 1px var(--space-l) 1px var(--space-s);
+  font-size: var(--font-size-s);
+  border-left-width: 4px;
+  vertical-align: middle;
+}
+
+.characterPortrait {
+  width: auto;
+  height: 32px;
+  margin-block: -4px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
+}
+
+.face[data-size="small"] .characterPortrait {
+  height: 20px;
+  margin-block: 0;
+}
+
+@media (hover: hover) {
+  .segment:hover .face {
+    filter: brightness(1.18);
+    box-shadow: 0 0 0 2px var(--character-color);
+  }
+}
+
+@media (pointer: coarse) {
+  .segment .face {
+    min-height: var(--target-size);
+  }
+}
+
+@media (forced-colors: active) {
+  .segment input:checked + .face {
+    outline: var(--forced-ring);
+    outline-offset: 1px;
+  }
+}

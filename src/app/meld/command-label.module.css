@@ -1,0 +1,76 @@
+/* The level of an ability: a ring for each level, filled up to the count, in the color of the count. */
+.levelDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.levelDot {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.levelDot[data-on] {
+  background: currentColor;
+}
+
+/* The ability bar, with its level circles on a second line so the column stays narrow. */
+.abilityStack {
+  --stepper-size: 24px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+/* An ability at its maximum level. The controls stay usable, so the user can lower the count. */
+.abilityStack[data-complete] {
+  opacity: 0.45;
+}
+
+/* The circles never make the bar wider: their row does not count in the width of the stack. */
+.abilityControls {
+  display: flex;
+  contain: inline-size;
+}
+
+/* On the cell background, not on a dark bar, so the circles use the page colors. */
+.levelPicker {
+  display: inline-flex;
+  min-width: 24px;
+  color: var(--muted);
+  border-radius: var(--radius-round);
+  cursor: pointer;
+}
+
+.levelPicker[data-owned] {
+  color: var(--gold);
+}
+
+/* 4 px between the circles, so they fit under the bar. The slider row is the target, 24 px tall. */
+.levelSlot {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: var(--stepper-size);
+}
+
+.levelSlot .levelDot {
+  width: 10px;
+  height: 10px;
+}
+
+@media (hover: hover) {
+  .levelSlot:hover .levelDot {
+    transform: scale(1.3);
+  }
+}
+
+@media (pointer: coarse) {
+  .abilityStack {
+    --stepper-size: 32px;
+  }
+}

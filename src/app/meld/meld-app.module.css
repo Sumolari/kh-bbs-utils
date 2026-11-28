@@ -1,0 +1,40 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xl) var(--space-4xl);
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--rule);
+}
+
+/* The red title bar with a slanted end (shapes.slant). */
+.title {
+  --slant: 26px;
+  display: inline-block;
+  align-self: flex-start;
+  margin-right: auto;
+  padding: 6px 48px 6px 18px;
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: var(--header-red);
+  border-radius: 6px 0 0 6px;
+}
+
+/* The help bar at the bottom of the game menus. */
+.empty {
+  padding: 14px 18px;
+  font-size: var(--font-size-2xl);
+  color: var(--help-text);
+  background: var(--panel);
+  border-top: 2px solid var(--panel-border);
+  border-radius: 0 0 var(--radius) var(--radius);
+}

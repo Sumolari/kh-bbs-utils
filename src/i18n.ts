@@ -1,5 +1,7 @@
 import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
+import { CharacterId } from "./data/types";
+import { UI_EN, UI_ES } from "./ui-strings";
 
 export const LANGUAGES = ["en", "es"] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -15,17 +17,31 @@ export const resources = {
       en: "English",
       es: "Spanish",
     },
+    character: {
+      [CharacterId.aqua]: "Aqua",
+      [CharacterId.terra]: "Terra",
+      [CharacterId.ventus]: "Ventus",
+    },
+    ui: UI_EN,
   },
   es: {
     language: {
       en: "Inglés",
       es: "Español",
     },
+    character: {
+      [CharacterId.aqua]: "Aqua",
+      [CharacterId.terra]: "Terra",
+      [CharacterId.ventus]: "Ventus",
+    },
+    ui: UI_ES,
   },
 } as const satisfies Record<
   Language,
   {
     language: Record<Language, string>;
+    character: Record<CharacterId, string>;
+    ui: Record<keyof typeof UI_ES, string>;
   }
 >;
 

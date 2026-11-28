@@ -1,0 +1,79 @@
+/* The dark menu bars of the game; the selected one is red. */
+
+/* A scroll container cuts what is outside its box: the padding leaves room for the focus ring. */
+.tabs {
+  display: flex;
+  gap: var(--space-s);
+  overflow-x: auto;
+  margin: -6px -6px 0;
+  padding: 6px 6px 4px;
+  overscroll-behavior-x: contain;
+}
+
+.tab {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 auto;
+  min-height: 46px;
+  padding: 8px 28px 8px 16px;
+  font: inherit;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.tab::before {
+  --slant: 16px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--slot-plain);
+  border-bottom: 2px solid var(--color-bar-divider);
+}
+
+.tab[aria-selected="true"]::before {
+  background: var(--header-red);
+  border-bottom-color: var(--kh-yellow);
+}
+
+/* A tab that cannot open now. Its title gives the reason. */
+.tab[aria-disabled="true"] {
+  color: rgb(255 255 255 / 0.5);
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .tab:not([aria-disabled="true"]):hover {
+    filter: brightness(1.25);
+  }
+}
+
+@media (max-width: 600px) {
+  .tab {
+    padding: 8px 20px 8px 10px;
+    font-size: var(--font-size-base);
+  }
+}
+
+@media (forced-colors: active) {
+  .tab[aria-selected="true"] {
+    outline: var(--forced-ring);
+    outline-offset: 1px;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.panel:focus-visible {
+  outline-offset: 6px;
+}

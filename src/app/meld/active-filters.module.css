@@ -1,0 +1,10 @@
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.chipColumn {
+  font-weight: var(--font-weight-regular);
+}

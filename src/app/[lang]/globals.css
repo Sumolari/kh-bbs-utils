@@ -1,13 +1,172 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Spacing (gaps). */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-s: 6px;
+  --space-m: 8px;
+  --space-l: 10px;
+  --space-xl: 12px;
+  --space-2xl: 16px;
+  --space-3xl: 20px;
+  --space-4xl: 24px;
+
+  /* Type. */
+  --font-size-2xs: 0.8rem;
+  --font-size-xs: 0.85rem;
+  --font-size-s: 0.9rem;
+  --font-size-m: 0.95rem;
+  --font-size-base: 1rem;
+  --font-size-l: 1.05rem;
+  --font-size-xl: 1.1rem;
+  --font-size-2xl: 1.15rem;
+  --font-size-3xl: 1.25rem;
+  --font-size-4xl: 1.5rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+
+  /* Corners. --radius-bar is the command bar: a small corner at the bottom left, a round right end. */
+  --radius-xs: 4px;
+  --radius-s: 6px;
+  --radius-field: 8px;
+  --radius-round: 999px;
+  --radius-bar: 0 999px 999px 3px;
+
+  /* Sizes. The − and + buttons of the inventory controls are bigger on touch screens. */
+  --target-size: 44px;
+  --stepper-size: 30px;
+
+  /* Colors on the dark command bars and on the yellow highlight, the same in both themes. */
+  --color-on-bar: #fff;
+  --color-on-highlight: #1a1400;
+  --color-bar-button: rgb(0 0 0 / 0.25);
+  --color-bar-button-border: rgb(255 255 255 / 0.55);
+  --color-bar-divider: rgb(255 255 255 / 0.35);
+
+  /* Rings. */
+  --focus-ring: 3px solid var(--focus);
+  --forced-ring: 3px solid Highlight;
+  --ring-hover: 0 0 0 2px var(--kh-yellow);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --stepper-size: 40px;
+  }
+}
+
+/* Light theme (default). The dark values are below, once for "dark" and once for "system". */
+:root {
+  color-scheme: light;
+  --background: #d9e5fb;
+  --background-glow: #ffffff;
+  --foreground: #0b1a40;
+  --muted: #3f5180;
+  --panel: rgb(255 255 255 / 0.85);
+  --panel-border: #5f82d6;
+  --input-bg: #ffffff;
+  --accent: #1447c0;
+  --accent-contrast: #ffffff;
+  --gold: #7a5200;
+  --low: #a84300;
+  --danger: #b4162d;
+  --focus: #c2410c;
+  --rule: #e2700f;
+  --help-text: #0a5f86;
+
+  /* Command bars, the same in both themes, as in the game menus. */
+  --slot-battle: linear-gradient(180deg, #3a78ff, #1438b4);
+  --slot-action: linear-gradient(180deg, #ee3d31, #9d1010);
+  --slot-shotlock: linear-gradient(180deg, #34b850, #146f22);
+  --slot-other: linear-gradient(180deg, #8456e0, #45258f);
+  --slot-plain: linear-gradient(180deg, #2b3550, #0d1426);
+  --slot-border: rgb(255 255 255 / 0.55);
+  --header-red: linear-gradient(90deg, #dc2a1f 0%, #a10e0e 70%, #6e0606 100%);
+  --header-blue: linear-gradient(90deg, #2563ff 0%, #1239b0 70%, #0a2378 100%);
+  /* An unselected tab on a framed panel: darker than the frame. White text on it is over 10:1. */
+  --frame-tab-off: #102a7a;
+  /* Solid: white text on it is 6.7:1. */
+  --table-header: #1d4ed8;
+  --kh-yellow: #ffe14a;
+  --text-outline: 0 1px 0 rgb(0 0 0 / 0.85), 0 0 2px rgb(0 0 0 / 0.7);
+
+  --character-aqua: #2f7fd3;
+  --character-terra: #c06a1c;
+  --character-ventus: #2e9a5f;
+  --radius: 10px;
+
+  /*
+   * Built from the theme colors above, so they follow the theme. The panel color is partly
+   * transparent: --panel-opaque puts it over the solid page color.
+   */
+  --panel-opaque:
+    linear-gradient(var(--panel), var(--panel)), var(--background);
+  --row-line: color-mix(in srgb, var(--panel-border) 45%, transparent);
+  --row-stripe: color-mix(in srgb, var(--panel-border) 8%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #010a33;
+    --background-glow: #1435c4;
+    --foreground: #ffffff;
+    --muted: #a9c1ff;
+    --panel: rgb(2 14 74 / 0.78);
+    --panel-border: #2d62ff;
+    --input-bg: #020b3d;
+    --accent: #59b8ff;
+    --accent-contrast: #021036;
+    --gold: #ffd84a;
+    --low: #ffb067;
+    --danger: #ff8a99;
+    --focus: #ffb020;
+    --rule: #f08a24;
+    --help-text: #8ff0ff;
+    --character-aqua: #6fb2ff;
+    --character-terra: #f0a35e;
+    --character-ventus: #6fdc9e;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #010a33;
+  --background-glow: #1435c4;
+  --foreground: #ffffff;
+  --muted: #a9c1ff;
+  --panel: rgb(2 14 74 / 0.78);
+  --panel-border: #2d62ff;
+  --input-bg: #020b3d;
+  --accent: #59b8ff;
+  --accent-contrast: #021036;
+  --gold: #ffd84a;
+  --low: #ffb067;
+  --danger: #ff8a99;
+  --focus: #ffb020;
+  --rule: #f08a24;
+  --help-text: #8ff0ff;
+  --character-aqua: #6fb2ff;
+  --character-terra: #f0a35e;
+  --character-ventus: #6fdc9e;
+}
+
+/* The bar color of each command type (command bars and highlighted options). Others stay purple. */
+[data-category="attack"],
+[data-category="magic"],
+[data-category="item"] {
+  --slot: var(--slot-battle);
+}
+
+[data-category="movement"],
+[data-category="defense"],
+[data-category="reprisal"] {
+  --slot: var(--slot-action);
+}
+
+[data-category="shotlock"] {
+  --slot: var(--slot-shotlock);
 }
 
 html {
@@ -25,8 +184,24 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 70% 0%,
+      var(--background-glow),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 60%,
+      color-mix(in srgb, var(--accent) 12%, transparent)
+    ),
+    var(--background);
+  background-attachment: fixed;
+  font-family:
+    "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui,
+    sans-serif;
+  font-stretch: condensed;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -42,8 +217,13 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+button,
+summary,
+label:has(input) {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }

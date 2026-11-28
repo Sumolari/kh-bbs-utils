@@ -1,0 +1,55 @@
+.chance,
+.chanceLow {
+  font-weight: var(--font-weight-heavy);
+  font-size: var(--font-size-l);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chanceLow {
+  color: var(--low);
+}
+
+.formula {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.formulaPart {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  white-space: nowrap;
+}
+
+.operator {
+  color: var(--muted);
+  font-weight: var(--font-weight-heavy);
+  font-size: var(--font-size-xl);
+}
+
+.crystalList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-l) var(--space-2xl);
+  padding: 6px 0 0 18px;
+}
+
+/* The ability goes on its own line under the crystal, so it never overflows a narrow card. */
+.crystalRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+}
+
+.crystalRow dd {
+  padding-left: 12px;
+}
+
+.conflictText {
+  max-width: 60ch;
+  padding: 6px 0 0 18px;
+}

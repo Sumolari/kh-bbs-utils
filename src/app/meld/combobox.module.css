@@ -1,0 +1,97 @@
+.combobox {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.listbox {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 4px;
+  padding: 4px;
+  background: var(--input-bg);
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius-field);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
+}
+
+.listbox[hidden] {
+  display: none;
+}
+
+/* Options in a grid, in name order from left to right. */
+.listboxColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-2xs) var(--space-m);
+  max-height: 420px;
+}
+
+/* --slot comes from the global [data-category] rules; other types are purple. */
+:where(.option) {
+  --slot: var(--slot-other);
+}
+
+.option {
+  --pill-border: var(--slot-border);
+  --cut: 10px;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xl);
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-bar);
+  cursor: pointer;
+}
+
+/* The highlighted option looks like a command bar of its type (shapes.cut and shapes.cutLine). */
+.option[aria-selected="true"] {
+  color: var(--color-on-bar);
+  text-shadow: var(--text-outline);
+  background: var(--slot);
+  border-color: var(--slot-border);
+}
+
+.optionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.noResults {
+  margin-top: 6px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+@media (pointer: coarse) {
+  .option {
+    min-height: var(--target-size);
+  }
+}
+
+@media (forced-colors: active) {
+  .option[aria-selected="true"] {
+    outline: var(--forced-ring);
+    outline-offset: 1px;
+  }
+}

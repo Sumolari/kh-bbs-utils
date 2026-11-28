@@ -1,5 +1,13 @@
-import { MeldBrowser } from "../meld/browser";
+import { Suspense } from "react";
+import { PageLayout } from "../layout/page-layout";
+import { MeldApp, MeldAppFallback } from "../meld/meld-app";
 
 export default function Page() {
-  return 'To be implemented';
+  return (
+    <PageLayout>
+      <Suspense fallback={<MeldAppFallback />}>
+        <MeldApp />
+      </Suspense>
+    </PageLayout>
+  );
 }
