@@ -11,3 +11,13 @@ export async function waitForImages(page: Page) {
       .every((image) => image.complete && image.naturalWidth > 0),
   );
 }
+
+export function describeFocus(page: Page) {
+  return page.evaluate(() => {
+    const element = document.activeElement;
+    if (!element) return "";
+    const label =
+      element.closest("label")?.textContent ?? element.textContent ?? "";
+    return `${element.tagName.toLowerCase()}:${element.getAttribute("role") ?? ""}:${label.trim()}`;
+  });
+}

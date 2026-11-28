@@ -6,6 +6,40 @@ export const UI_ES = {
   inventoryNeedsCharacter: "Elige un personaje para gestionar su inventario",
   tabInventory: "Inventario",
   tabCredits: "Agradecimientos",
+  creditsIntro:
+    "Esta herramienta reúne datos públicos de la comunidad de Kingdom Hearts. Gracias a todas las personas que los mantienen.",
+  creditsDataHeading: "Fuentes de los datos",
+  // After the highlighted name of the person.
+  creditsSharedTables:
+    "compartió sus tablas de recetas en español, que inspiraron algunas ideas de esta herramienta.",
+  creditsKhworld: "Nombres en español, recetas y habilidades de cada cristal.",
+  creditsKhwikiMeld:
+    "Tipos de habilidad, porcentajes y personajes de cada receta, en la página de cada comando (por ejemplo, Fire Strike).",
+  creditsKhwikiAbilities: "Nivel máximo de cada habilidad.",
+  creditsCollected: "Datos recogidos el {{date}}.",
+  creditsDownloaded: "Archivos descargados el {{date}}.",
+  creditsImagesHeading: "Imágenes",
+  // The source name goes between these two parts, highlighted.
+  creditsPortraitsFrom: "Retratos de los personajes, de",
+  creditsPortraitsCopyright: ". © Square Enix y Disney.",
+  creditsIcons:
+    "Los iconos de los tipos de comando son originales de este proyecto.",
+  creditsTestsHeading: "Confirmaciones en el juego",
+  creditsTestsMismatch: "Las fuentes no coincidían en algunas recetas.",
+  // After the highlighted name of the tester.
+  creditsTestedBy: "las probó en el juego. ¡Muchas gracias por la ayuda!",
+  creditsUnconfirmed:
+    "Los datos que todavía no están confirmados tienen la marca ⚠ en la tabla de recetas.",
+  creditsConfirmed: "Confirmadas",
+  creditsCorrected: "Corregidas",
+  creditsLicenseHeading: "Licencia",
+  creditsLicenseContent:
+    "Todo el contenido propio de este proyecto es libre: puedes usarlo, distribuirlo y modificarlo como quieras.",
+  creditsLicenseCode: "El código tiene la licencia MIT.",
+  creditsRepository: "Código fuente en GitHub",
+  opensInNewTab: "se abre en una pestaña nueva",
+  creditsThirdParty:
+    "Kingdom Hearts y sus nombres e imágenes son © Square Enix y Disney; este proyecto no tiene relación oficial con ellos. Los datos de khworld y khwiki siguen las condiciones de esos sitios.",
 
   addOne: "Añadir {{name}} al inventario",
   removeOne: "Quitar {{name}} del inventario",
@@ -119,6 +153,36 @@ export const UI_EN: Record<keyof typeof UI_ES, string> = {
   inventoryNeedsCharacter: "Choose a character to manage their inventory",
   tabInventory: "Inventory",
   tabCredits: "Acknowledgements",
+  creditsIntro:
+    "This tool collects public data from the Kingdom Hearts community. Thanks to everyone who keeps it up to date.",
+  creditsDataHeading: "Data sources",
+  creditsSharedTables:
+    "shared his Spanish recipe tables, which inspired some ideas for this tool.",
+  creditsKhworld: "Spanish names, recipes and the abilities of each crystal.",
+  creditsKhwikiMeld:
+    "Skill types, percentages and characters of each recipe, on the page of each command (for example, Fire Strike).",
+  creditsKhwikiAbilities: "The maximum level of each ability.",
+  creditsCollected: "Data collected on {{date}}.",
+  creditsDownloaded: "Files downloaded on {{date}}.",
+  creditsImagesHeading: "Images",
+  creditsPortraitsFrom: "Character portraits, from",
+  creditsPortraitsCopyright: ". © Square Enix and Disney.",
+  creditsIcons: "The command type icons are original to this project.",
+  creditsTestsHeading: "In-game confirmations",
+  creditsTestsMismatch: "The sources did not agree on some recipes.",
+  creditsTestedBy: "tested them in the game. Thank you very much for the help!",
+  creditsUnconfirmed:
+    "Data that is not confirmed yet has the ⚠ mark in the recipes table.",
+  creditsConfirmed: "Confirmed",
+  creditsCorrected: "Corrected",
+  creditsLicenseHeading: "License",
+  creditsLicenseContent:
+    "All of this project's own content is free: you can use, distribute and modify it in any way.",
+  creditsLicenseCode: "The code is under the MIT License.",
+  creditsRepository: "Source code on GitHub",
+  opensInNewTab: "opens in a new tab",
+  creditsThirdParty:
+    "Kingdom Hearts and its names and images are © Square Enix and Disney; this project has no official relation with them. The data from khworld and khwiki follows the terms of those sites.",
 
   addOne: "Add {{name}} to the inventory",
   removeOne: "Remove {{name}} from the inventory",

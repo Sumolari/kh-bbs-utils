@@ -9,6 +9,14 @@ export interface AppPage {
 
 export const APP_PAGES: AppPage[] = [
   {
+    name: "credits",
+    fullPage: true,
+    open: async (page) => {
+      await page.goto("/es?tab=credits");
+      await page.getByText("Jaeguer").waitFor();
+    },
+  },
+  {
     name: "inventory",
     fullPage: true,
     open: async (page) => {
