@@ -197,9 +197,12 @@ body {
     ),
     var(--background);
   background-attachment: fixed;
+  /* Condensed system fonts only, like the game menus: macOS, Windows 10 and 11, Android and ChromeOS,
+     then Linux desktops. font-stretch selects the condensed width of a family that has several. */
   font-family:
-    "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui,
-    sans-serif;
+    "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed",
+    "Ubuntu Condensed", "Liberation Sans Narrow", "DejaVu Sans Condensed",
+    "Arial Narrow", system-ui, sans-serif;
   font-stretch: condensed;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;

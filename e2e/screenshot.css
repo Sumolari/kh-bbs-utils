@@ -1,0 +1,14 @@
+/* The Next.js dev tools button is not part of the design. */
+nextjs-portal {
+  display: none;
+}
+
+/* The page fonts are not in the browser image. Liberation Sans is, so the text does not depend on
+   the fallback that fontconfig selects. */
+body,
+body *,
+body *::before,
+body *::after {
+  font-family: "Liberation Sans", "Noto Color Emoji", sans-serif;
+  font-stretch: normal;
+}

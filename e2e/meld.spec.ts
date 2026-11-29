@@ -50,6 +50,18 @@ test.describe("character selection", () => {
     await expect(page.getByRole("radio", { name: "Terra" })).not.toBeChecked();
   });
 
+  test("a held Space key clicks only once", async ({ page }) => {
+    await page.goto("/es?character=terra");
+    await page.getByRole("radio", { name: "Terra" }).focus();
+    // The second down event is a key repeat.
+    await page.keyboard.down("Space");
+    await page.keyboard.down("Space");
+    await expect(page).toHaveURL(/character=terra/);
+    await page.keyboard.up("Space");
+    await expect(page).toHaveURL(/\/es$/);
+    await expect(page.getByRole("radio", { name: "Terra" })).not.toBeChecked();
+  });
+
   test("arrow keys change the character and keep the focus on it", async ({
     page,
   }) => {
