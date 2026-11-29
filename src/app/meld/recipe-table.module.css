@@ -101,12 +101,9 @@
 }
 
 /* Opaque: the panel color is partly transparent, so it goes over the solid page color. */
-/* A sticky cell paints over the collapsed row border, so the top line is drawn again here. */
 .table tbody th[scope="row"] {
   background: var(--panel-opaque);
-  box-shadow:
-    inset 0 1px 0 var(--row-line),
-    2px 0 0 var(--row-line);
+  box-shadow: 2px 0 0 var(--row-line);
 }
 
 .table .recipeRows:nth-of-type(even) th[scope="row"] {
