@@ -10,11 +10,6 @@ export interface MeldUrlState {
   showLow: boolean;
 }
 
-// A function patch gets the newest state, also when an earlier navigation is not done yet.
-export type MeldUrlPatch =
-  | Partial<MeldUrlState>
-  | ((current: MeldUrlState) => Partial<MeldUrlState>);
-
 function oneOf<T extends string>(
   values: readonly T[],
   value: string | null,

@@ -9,21 +9,22 @@ test.describe("character selection", () => {
     await expect(page.getByRole("table")).toBeVisible();
     const title = await page.getByRole("heading", { level: 1 }).boundingBox();
     const button = await page
-      .locator("label[data-character=aqua]")
+      .getByRole("radio", { name: "Aqua" })
       .boundingBox();
     if (!title || !button) throw new Error("No boxes");
     // The buttons are on the line of the title, centered on it.
     expect(
       Math.abs(title.y + title.height / 2 - (button.y + button.height / 2)),
     ).toBeLessThan(2);
-    // The "Personaje" title is only for screen readers (a 1 px visually hidden legend).
-    const legend = await page.locator("legend").first().boundingBox();
-    expect(legend && legend.width <= 1 && legend.height <= 1).toBe(true);
+    // The "Personaje" title is only for screen readers (a 1 px visually hidden label).
+    const group = page.getByRole("radiogroup", { name: "Personaje" });
+    const label = await group.getByText("Personaje").boundingBox();
+    expect(label && label.width <= 1 && label.height <= 1).toBe(true);
   });
 
   test("selecting a character keeps the focus on it", async ({ page }) => {
     await page.goto("/es");
-    await page.locator("label[data-character=terra]").click();
+    await page.getByRole("radio", { name: "Terra" }).click();
     await expect(page).toHaveURL(/character=terra/);
     await expect(page.getByRole("radio", { name: "Terra" })).toBeFocused();
     await expect(
@@ -35,7 +36,7 @@ test.describe("character selection", () => {
     page,
   }) => {
     await page.goto("/es?character=aqua&tab=inventory");
-    await page.locator("label[data-character=aqua]").click();
+    await page.getByRole("radio", { name: "Aqua" }).click();
     await expect(page).toHaveURL(/\/es$/);
     await expect(page.getByRole("table")).toBeVisible();
     await expect(page.getByRole("radio", { name: "Aqua" })).toBeFocused();
@@ -58,6 +59,80 @@ test.describe("character selection", () => {
     await expect(page).toHaveURL(/character=terra/);
     await expect(page.getByRole("radio", { name: "Terra" })).toBeFocused();
   });
+});
+
+test.describe("navigation without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the character, tab and low-percentage links load the right page", async ({
+    page,
+  }) => {
+    const terra = page.getByRole("radio", { name: "Terra" });
+    const lowOption = page.getByRole("checkbox", {
+      name: /Mostrar recetas por debajo/,
+    });
+    await page.goto("/es");
+    await terra.click();
+    await expect(page).toHaveURL(/\/es\?character=terra$/);
+    await expect(terra).toBeChecked();
+    await page.getByRole("tab", { name: "Inventario" }).click();
+    await expect(page).toHaveURL(/\/es\?character=terra&tab=inventory$/);
+    await expect(page.getByRole("tab", { name: "Inventario" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.getByRole("tab", { name: "Recetas", exact: true }).click();
+    await lowOption.click();
+    await expect(page).toHaveURL(/\/es\?character=terra&tab=all&low=1$/);
+    await expect(lowOption).toBeChecked();
+    // The link of the selected character clears it.
+    await terra.click();
+    await expect(page).toHaveURL(/\/es\?tab=all&low=1$/);
+    await expect(terra).not.toBeChecked();
+  });
+
+  test("Tab reaches each character and each tab", async ({ page }) => {
+    await page.goto("/es?character=terra");
+    for (const name of ["Aqua", "Terra", "Ventus"]) {
+      await expect(page.getByRole("radio", { name })).toHaveAttribute(
+        "tabindex",
+        "0",
+      );
+    }
+    for (const name of ["Recetas", "Inventario", "Agradecimientos"]) {
+      await expect(
+        page.getByRole("tab", { name, exact: true }),
+      ).toHaveAttribute("tabindex", "0");
+    }
+  });
+});
+
+test("after hydration, a link changes the URL without a server request", async ({
+  page,
+}) => {
+  await page.goto("/es?character=terra");
+  // After hydration, only the selected tab is in the Tab order.
+  await expect(
+    page.getByRole("tab", { name: "Inventario", exact: true }),
+  ).toHaveAttribute("tabindex", "-1");
+  const requests: string[] = [];
+  // A Next.js navigation loads the page data with fetch. The other language links can prefetch
+  // their pages.
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (
+      pathname === "/es" &&
+      ["document", "fetch"].includes(request.resourceType())
+    ) {
+      requests.push(request.url());
+    }
+  });
+  await page.getByRole("tab", { name: "Agradecimientos" }).click();
+  await page.getByRole("radio", { name: "Aqua" }).click();
+  await expect(page).toHaveURL(/character=aqua&tab=credits/);
+  await expect(page.getByRole("tabpanel")).toContainText("Jaeguer");
+  await expect(page.getByRole("radio", { name: "Aqua" })).toBeChecked();
+  expect(requests).toEqual([]);
 });
 
 test.describe("without a character", () => {
@@ -391,7 +466,7 @@ test.describe("acknowledgements", () => {
     page,
   }) => {
     await page.goto("/es?character=aqua&tab=credits");
-    await page.locator("label[data-character=aqua]").click();
+    await page.getByRole("radio", { name: "Aqua" }).click();
     await expect(page).toHaveURL(/\/es\?tab=credits$/);
     await expect(
       page.getByRole("tab", { name: "Agradecimientos" }),
@@ -416,7 +491,7 @@ test.describe("server rendering", () => {
 
     test("the URL selects the character and the tab", async ({ page }) => {
       await page.goto("/en?character=terra&tab=inventory");
-      await expect(page.locator("[data-character=terra] input")).toBeChecked();
+      await expect(page.getByRole("radio", { name: "Terra" })).toBeChecked();
       await expect(
         page.getByRole("tab", { name: "Inventory", selected: true }),
       ).toBeVisible();

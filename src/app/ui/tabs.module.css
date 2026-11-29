@@ -13,6 +13,9 @@
 .tab {
   position: relative;
   isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1 0 auto;
   min-height: 46px;
   padding: 8px 28px 8px 16px;
@@ -21,6 +24,7 @@
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
   color: var(--color-on-bar);
+  text-decoration: none;
   text-shadow: var(--text-outline);
   background: none;
   border: none;

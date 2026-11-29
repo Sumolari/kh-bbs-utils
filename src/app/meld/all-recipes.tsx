@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@/app/ui/checkbox";
+import { Checkbox, CheckboxLink } from "@/app/ui/checkbox";
 import { cx } from "@/app/ui/class-names";
 import { LinkButton } from "@/app/ui/link-button";
 import { Muted } from "@/app/ui/muted";
@@ -51,11 +51,12 @@ const abilityCategory = () => CommandCategory.ability;
 // R27: every recipe. The selected character filters the rows and the percentages.
 export function AllRecipes({
   showLow,
-  onShowLowChange,
+  showLowHref,
 }: {
   // R11: show the recipes below the low limit in the recipe trees of the character.
   showLow: boolean;
-  onShowLowChange: (showLow: boolean) => void;
+  // The URL with the other value of showLow.
+  showLowHref: string;
 }) {
   const { t } = useTranslation("ui");
   const names = useNames();
@@ -207,9 +208,9 @@ export function AllRecipes({
           {t(($) => $.onlyUnconfirmed)}
         </Checkbox>
         {character && (
-          <Checkbox checked={showLow} onChange={onShowLowChange}>
+          <CheckboxLink checked={showLow} href={showLowHref}>
             {t(($) => $.showLow, { limit: LOW_PERCENTAGE_LIMIT })}
-          </Checkbox>
+          </CheckboxLink>
         )}
         {character && (
           <Checkbox checked={availableFirst} onChange={setAvailableFirst}>

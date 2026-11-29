@@ -1,4 +1,5 @@
-import type { KeyboardEvent, PropsWithChildren } from "react";
+import { type KeyboardEvent, type PropsWithChildren, useRef } from "react";
+import { QueryLink, useHydrated } from "./query-link";
 import shapes from "./shapes.module.css";
 import styles from "./tabs.module.css";
 import { VisuallyHidden } from "./visually-hidden";
@@ -6,6 +7,8 @@ import { VisuallyHidden } from "./visually-hidden";
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  // The URL of the page with this tab open.
+  href: string;
   // Set when the tab cannot open now: the reason, as a tooltip and for screen readers.
   disabledHint?: string;
 }
@@ -14,23 +17,28 @@ const tabId = (idPrefix: string, tab: string) => `${idPrefix}-tab-${tab}`;
 const panelId = (idPrefix: string, tab: string) => `${idPrefix}-panel-${tab}`;
 const hintId = (idPrefix: string, tab: string) => `${idPrefix}-hint-${tab}`;
 
-/** WAI-ARIA tabs: the arrow keys, Home and End move between the tabs and open them. */
+/**
+ * WAI-ARIA tabs made of links: the arrow keys, Home and End move between the
+ * tabs and open them. Until hydration, Tab reaches each tab, because the
+ * arrow keys need JavaScript.
+ */
 export function Tabs<T extends string>({
   idPrefix,
   label,
   tabs,
   selected,
-  onSelect,
 }: {
   idPrefix: string;
   label: string;
   tabs: readonly TabItem<T>[];
   selected: T;
-  onSelect: (tab: T) => void;
 }) {
+  const hydrated = useHydrated();
+  const links = useRef(new Map<T, HTMLAnchorElement>());
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const focused = tabs.findIndex(
-      (tab) => document.activeElement?.id === tabId(idPrefix, tab.id),
+      (tab) => links.current.get(tab.id) === event.target,
     );
     const index =
       focused === -1 ? tabs.findIndex((tab) => tab.id === selected) : focused;
@@ -44,8 +52,9 @@ export function Tabs<T extends string>({
     event.preventDefault();
     const next = tabs[nextIndex];
     // A disabled tab gets the focus, so screen readers read why, but it does not open.
-    if (!next.disabledHint) onSelect(next.id);
-    document.getElementById(tabId(idPrefix, next.id))?.focus();
+    const link = links.current.get(next.id);
+    link?.focus();
+    if (!next.disabledHint) link?.click();
   }
 
   return (
@@ -58,25 +67,33 @@ export function Tabs<T extends string>({
       >
         {tabs.map((tab) => {
           const disabled = tab.disabledHint !== undefined;
-          return (
-            <button
+          const props = {
+            ref: (link: HTMLAnchorElement | null) => {
+              if (link) links.current.set(tab.id, link);
+              return () => {
+                links.current.delete(tab.id);
+              };
+            },
+            id: tabId(idPrefix, tab.id),
+            role: "tab",
+            "aria-selected": tab.id === selected,
+            "aria-controls":
+              tab.id === selected ? panelId(idPrefix, tab.id) : undefined,
+            tabIndex: !hydrated || tab.id === selected ? 0 : -1,
+            className: `${styles.tab} ${shapes.slantBefore}`,
+            children: tab.label,
+          };
+          // A disabled tab has no URL, so it does not open.
+          return disabled ? (
+            <a
               key={tab.id}
-              id={tabId(idPrefix, tab.id)}
-              type="button"
-              role="tab"
-              aria-selected={tab.id === selected}
-              aria-controls={
-                tab.id === selected ? panelId(idPrefix, tab.id) : undefined
-              }
-              aria-disabled={disabled || undefined}
-              aria-describedby={disabled ? hintId(idPrefix, tab.id) : undefined}
+              {...props}
+              aria-disabled
+              aria-describedby={hintId(idPrefix, tab.id)}
               title={tab.disabledHint}
-              tabIndex={tab.id === selected ? 0 : -1}
-              className={`${styles.tab} ${shapes.slantBefore}`}
-              onClick={() => !disabled && onSelect(tab.id)}
-            >
-              {tab.label}
-            </button>
+            />
+          ) : (
+            <QueryLink key={tab.id} {...props} href={tab.href} />
           );
         })}
       </div>
