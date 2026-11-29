@@ -1,24 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Birth by Sleep melding utility
 
-## Getting Started
+A web tool for command melding in Kingdom Hearts Birth by Sleep. It shows all meld recipes and crystal abilities, and the recipes of each character. It has two languages: Spanish (`es`, default) and English (`en`). The URL starts with the language, for example `/es`. A URL without a language goes to the language of the browser.
 
-First, run the development server:
+The app uses [Next.js](https://nextjs.org) 16 (App Router), React 19 with the React Compiler, and i18next.
+
+## Start the app
+
+Use `nix develop` to get Node.js and pnpm (see "Tests"), or install Node.js 22 and pnpm 10 yourself. Then:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev     # dev server on http://localhost:3000
+pnpm build   # production build
+pnpm start   # production server
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project files
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/[lang]/`: the page and its layout.
+- `src/app/meld/`: the melding views. `src/app/ui/`: the common controls.
+- `src/data/`: the meld data. `src/data/meld-conflicts.ts` records where the data sources do not agree.
+- `docs/ui-requirements.md`: the UI requirements and the log of the decisions.
 
 ## Tests
 
@@ -54,7 +56,7 @@ A git `pre-commit` hook (`.husky/pre-commit`) runs these steps before each commi
 
 1. `svgo`: optimizes the staged SVG files and stages them again. It stages the full file, so it also stages the changes in an SVG file that you did not stage.
 2. `biome check --staged`: lint, format and import order of the staged files. It does not change files: run `pnpm format` to fix the format.
-3. `tsc --noEmit` (`pnpm typecheck`): type check of the whole project.
+3. `next typegen`, then `tsc --noEmit` (as `pnpm typecheck`): type check of the whole project.
 4. `playwright test` (`pnpm test:e2e`): all end-to-end tests, on the dev server on port 3000 (see "Tests"). This step takes about a minute.
 
 To skip the hooks once, for example for a work-in-progress commit, use `git commit --no-verify`.
@@ -74,17 +76,6 @@ Each action uses an exact version tag. `.github/workflows/actions.lock` locks ea
 
 Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org), for example `feat(meld): add the acknowledgements tab`. A git `commit-msg` hook checks each message with [commitlint](https://commitlint.js.org) (`commitlint.config.ts`). [husky](https://typicode.github.io/husky) installs the hook (`.husky/commit-msg`) when you run `pnpm install`. These tools are dev dependencies in `package.json`.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT. See `LICENSE`.
