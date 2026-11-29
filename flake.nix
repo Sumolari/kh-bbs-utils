@@ -8,7 +8,6 @@
     let
       systems = [
         "aarch64-darwin"
-        "x86_64-darwin"
         "aarch64-linux"
         "x86_64-linux"
       ];
@@ -20,7 +19,19 @@
           packages = [
             pkgs.nodejs_22
             pkgs.pnpm_10
+            # Runs the Linux browser of the end-to-end tests.
+            pkgs.podman
           ];
+          # Rootless Podman on Linux needs two things that Nix cannot supply; see "Tests" in README.md.
+          shellHook = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+            if [ ! -e /etc/containers/policy.json ] && [ ! -e "$HOME/.config/containers/policy.json" ]; then
+              install -D -m 644 ${pkgs.skopeo.policy}/default-policy.json "$HOME/.config/containers/policy.json"
+              echo "Podman: created $HOME/.config/containers/policy.json (accept all images)."
+            fi
+            if ! command -v newuidmap > /dev/null; then
+              echo "Podman: newuidmap is missing. Install uidmap (Debian, Ubuntu) or shadow-utils (Fedora)." >&2
+            fi
+          '';
         };
       });
     };

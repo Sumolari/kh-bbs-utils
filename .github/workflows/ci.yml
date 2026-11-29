@@ -84,7 +84,8 @@ jobs:
   test:
     name: Build and end-to-end tests
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    # arm64, like the Macs that make the reference screenshots (see e2e/linux-browser.ts).
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
@@ -97,10 +98,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
-      # Playwright starts the production server (playwright.config.ts). The reference screenshots are
-      # for macOS only (the fonts are different on Linux), so the screenshot comparisons are skipped.
-      - run: pnpm exec playwright test --ignore-snapshots
+      # Playwright starts the production server and the Linux browser container (playwright.config.ts).
+      # No browser install is necessary on the runner. The runner has Podman and Docker: Docker
+      # includes the init process that `--init` needs.
+      - run: pnpm exec playwright test
+        env:
+          PLAYWRIGHT_CONTAINER_RUNTIME: docker
       - name: Upload the test report
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7.0.2
