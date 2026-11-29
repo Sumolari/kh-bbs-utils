@@ -6,9 +6,56 @@
   cursor: pointer;
 }
 
-.checkbox input {
+/* A drawn box: the native input and the link of CheckboxLink must look the same. */
+.box {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
   width: 20px;
   height: 20px;
-  accent-color: var(--accent);
+  background: var(--input-bg);
+  border: 2px solid var(--muted);
+  border-radius: 4px;
   cursor: pointer;
+}
+
+.box:checked,
+[aria-checked="true"] > .box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.box:checked::after,
+[aria-checked="true"] > .box::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  margin-top: -3px;
+  border: solid var(--accent-contrast);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+/* The focus ring goes around the box, as on a native checkbox. */
+.checkbox:is(a):focus-visible {
+  outline: none;
+}
+
+.checkbox:is(a):focus-visible > .box {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .box:checked,
+  [aria-checked="true"] > .box {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .box:checked::after,
+  [aria-checked="true"] > .box::after {
+    border-color: HighlightText;
+  }
 }

@@ -1,15 +1,15 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import shapes from "@/app/ui/shapes.module.css";
 import { type TabItem, TabPanel, Tabs } from "@/app/ui/tabs";
 import { visuallyHidden } from "@/app/ui/visually-hidden";
 import type { CharacterId } from "@/data/types";
-import { type CharacterRecipe, getMeldData } from "@/meld/character-data";
+import type { CharacterRecipe } from "@/meld/character-data";
 import {
-  type MeldUrlPatch,
+  type MeldUrlState,
   parseUrlState,
   type Tab,
   urlStateToSearch,
@@ -27,131 +27,92 @@ import { MeldDialog } from "./meld-dialog";
 function useUrlState() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const state = parseUrlState(new URLSearchParams(searchParams.toString()));
-
-  // pushState changes the URL without a server request. It changes window.location at once, but
-  // useSearchParams only in a later render, so two fast changes build on window.location.
-  const navigate = (patch: MeldUrlPatch) => {
-    const base = parseUrlState(new URLSearchParams(window.location.search));
-    const next = {
-      ...base,
-      ...(typeof patch === "function" ? patch(base) : patch),
-    };
-    window.history.pushState(null, "", pathname + urlStateToSearch(next));
-  };
-  return { state, navigate };
+  const state = parseUrlState(searchParams);
+  // The navigation controls are links to these URLs.
+  const hrefFor = (patch: Partial<MeldUrlState>) =>
+    pathname + urlStateToSearch({ ...state, ...patch });
+  return { state, hrefFor };
 }
-
-// Next.js keeps the previous page hidden in the document, so ids, radio names and queries must be local to this page.
-const FOCUS_SELECTORS = {
-  selectedCharacter: "[data-character] input:checked",
-  firstCharacter: "[data-character] input",
-} as const;
-type FocusTarget = keyof typeof FOCUS_SELECTORS;
 
 export function MeldApp() {
   const { t } = useTranslation("ui");
-  const { state, navigate } = useUrlState();
+  const { state, hrefFor } = useUrlState();
   const [meldRecipe, setMeldRecipe] = useState<CharacterRecipe | null>(null);
-  const appRef = useRef<HTMLDivElement>(null);
   const id = useId();
-  const [pendingFocus, setPendingFocus] = useState<{
-    target: FocusTarget;
-    character: CharacterId | undefined;
-  } | null>(null);
-  const changeCharacter =
-    (target: FocusTarget) => (character: CharacterId | undefined) => {
-      setPendingFocus({ target, character });
-      // Without a character "Inventario" cannot open, so the tool goes back to "Recetas".
-      navigate((current) => ({
-        character,
-        tab:
-          !character && current.tab === "inventory" ? undefined : current.tab,
-      }));
-    };
+  // The link of the selected character clears it. Without a character inventory cannot open,
+  // so the tool goes back to recipes.
+  const characterHref = (character: CharacterId) =>
+    character === state.character
+      ? hrefFor({
+          character: undefined,
+          tab: state.tab === "inventory" ? undefined : state.tab,
+        })
+      : hrefFor({ character });
 
-  // A character change can replace the focused control. The URL updates later, so wait for the new character.
-  useEffect(() => {
-    if (!pendingFocus || pendingFocus.character !== state.character) return;
-    const target = appRef.current?.querySelector<HTMLElement>(
-      FOCUS_SELECTORS[pendingFocus.target],
-    );
-    if (target) {
-      target.focus();
-      setPendingFocus(null);
-    }
-  }, [pendingFocus, state.character]);
-
-  // Without a character, "Inventario" cannot open.
+  // Without a character inventory cannot open.
   const tab: Tab =
     state.tab === "inventory" && !state.character
       ? "all"
       : (state.tab ?? "all");
   const tabs: TabItem<Tab>[] = [
-    { id: "all", label: t(($) => $.tabAll) },
+    { id: "all", label: t(($) => $.tabAll), href: hrefFor({ tab: "all" }) },
     {
       id: "inventory",
       label: t(($) => $.tabInventory),
+      href: hrefFor({ tab: "inventory" }),
       // Without a character there is no inventory.
       disabledHint: state.character
         ? undefined
         : t(($) => $.inventoryNeedsCharacter),
     },
-    { id: "credits", label: t(($) => $.tabCredits) },
+    {
+      id: "credits",
+      label: t(($) => $.tabCredits),
+      href: hrefFor({ tab: "credits" }),
+    },
   ];
   const allRecipes = (
     <AllRecipes
       showLow={state.showLow}
-      onShowLowChange={(showLow) => navigate({ showLow })}
+      showLowHref={hrefFor({ showLow: !state.showLow })}
     />
   );
-  const page = (
-    <div ref={appRef} className={styles.app}>
-      <LinkImport />
-      <header className={styles.header}>
-        <h1 className={`${styles.title} ${shapes.slant}`}>
-          {t(($) => $.appTitle)}
-        </h1>
-        <CharacterButtons
-          selected={state.character}
-          onSelect={changeCharacter("selectedCharacter")}
-          onClear={
-            state.character
-              ? () => changeCharacter("firstCharacter")(undefined)
-              : undefined
-          }
-        />
-      </header>
-      <Legend inventory={state.character !== undefined} />
-      <Tabs
-        idPrefix={id}
-        label={t(($) => $.tabsLabel)}
-        tabs={tabs}
-        selected={tab}
-        onSelect={(tab) => navigate({ tab })}
-      />
-      <TabPanel idPrefix={id} tab={tab}>
-        <h2 className={visuallyHidden}>
-          {tabs.find((item) => item.id === tab)?.label}
-        </h2>
-        {tab === "inventory" && <InventoryTab />}
-        {tab === "all" && allRecipes}
-        {tab === "credits" && <CreditsTab />}
-      </TabPanel>
-      {state.character && (
-        <MeldDialog recipe={meldRecipe} onClose={() => setMeldRecipe(null)} />
-      )}
-    </div>
-  );
-
-  if (!state.character) return page;
   return (
     <MeldProvider
       character={state.character}
-      data={getMeldData(state.character, state.showLow)}
+      showLow={state.showLow}
       requestMeld={setMeldRecipe}
     >
-      {page}
+      <div className={styles.app}>
+        <LinkImport />
+        <header className={styles.header}>
+          <h1 className={`${styles.title} ${shapes.slant}`}>
+            {t(($) => $.appTitle)}
+          </h1>
+          <CharacterButtons
+            selected={state.character}
+            hrefFor={characterHref}
+          />
+        </header>
+        <Legend inventory={state.character !== undefined} />
+        <Tabs
+          idPrefix={id}
+          label={t(($) => $.tabsLabel)}
+          tabs={tabs}
+          selected={tab}
+        />
+        <TabPanel idPrefix={id} tab={tab}>
+          <h2 className={visuallyHidden}>
+            {tabs.find((item) => item.id === tab)?.label}
+          </h2>
+          {tab === "inventory" && <InventoryTab />}
+          {tab === "all" && allRecipes}
+          {tab === "credits" && <CreditsTab />}
+        </TabPanel>
+        {state.character && (
+          <MeldDialog recipe={meldRecipe} onClose={() => setMeldRecipe(null)} />
+        )}
+      </div>
     </MeldProvider>
   );
 }

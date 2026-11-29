@@ -24,14 +24,6 @@
   --character-color: var(--character-ventus);
 }
 
-/* The real radio covers its label, so a click anywhere selects it. */
-.segment input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 /* The look of a character button: a dark bar with the character color at the left. */
 .face {
   display: inline-flex;
@@ -51,7 +43,7 @@
 }
 
 /* The tint is mixed with dark blue, so the white text keeps its contrast in both themes. */
-.segment input:checked + .face {
+.segment[aria-checked="true"] .face {
   background: color-mix(in srgb, var(--character-color) 55%, #071233);
   border-color: var(--character-color);
   box-shadow:
@@ -59,12 +51,17 @@
     0 0 14px color-mix(in srgb, var(--character-color) 70%, transparent);
 }
 
-.segment input:checked + .face::before {
+.segment[aria-checked="true"] .face::before {
   content: "✓";
   font-weight: var(--font-weight-heavy);
 }
 
-.segment input:focus-visible + .face {
+/* The ring goes around the bar, not around the inline link box. */
+.segment:focus-visible {
+  outline: none;
+}
+
+.segment:focus-visible .face {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
@@ -105,7 +102,7 @@
 }
 
 @media (forced-colors: active) {
-  .segment input:checked + .face {
+  .segment[aria-checked="true"] .face {
     outline: var(--forced-ring);
     outline-offset: 1px;
   }

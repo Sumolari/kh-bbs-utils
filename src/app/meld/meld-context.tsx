@@ -7,7 +7,11 @@ import type {
   SkillId,
   SkillIngredientId,
 } from "@/data/types";
-import type { CharacterRecipe, MeldData } from "@/meld/character-data";
+import {
+  type CharacterRecipe,
+  getMeldData,
+  type MeldData,
+} from "@/meld/character-data";
 import type { CharacterInventory } from "@/meld/inventory";
 import { setInventory, useInventory } from "@/meld/inventory-store";
 
@@ -23,25 +27,36 @@ interface MeldContextValue {
 
 const MeldContext = createContext<MeldContextValue | null>(null);
 
+/**
+ * Gives the meld context of the character, or null without a character. It is there also without
+ * a character, so a character change does not replace the page and the focus stays.
+ */
 export function MeldProvider({
   character,
-  data,
+  showLow,
   requestMeld,
   children,
-}: PropsWithChildren<
-  Pick<MeldContextValue, "character" | "data" | "requestMeld">
->) {
-  const inventory = useInventory()[character];
-  const updateInventory: MeldContextValue["updateInventory"] = (update) =>
-    setInventory((all) => ({ ...all, [character]: update(all[character]) }));
+}: PropsWithChildren<{
+  character: CharacterId | undefined;
+  showLow: boolean;
+  requestMeld: MeldContextValue["requestMeld"];
+}>) {
+  const inventories = useInventory();
+  const value: MeldContextValue | null = character
+    ? {
+        character,
+        data: getMeldData(character, showLow),
+        inventory: inventories[character],
+        updateInventory: (update) =>
+          setInventory((all) => ({
+            ...all,
+            [character]: update(all[character]),
+          })),
+        requestMeld,
+      }
+    : null;
 
-  return (
-    <MeldContext
-      value={{ character, data, inventory, updateInventory, requestMeld }}
-    >
-      {children}
-    </MeldContext>
-  );
+  return <MeldContext value={value}>{children}</MeldContext>;
 }
 
 /** The meld context, or null when no character is selected. */
