@@ -233,7 +233,10 @@ export function AllRecipes({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: see the comment above.
           tabIndex={0}
         >
-          <table className={styles.table}>
+          <table
+            className={styles.table}
+            data-controls={character !== undefined || undefined}
+          >
             <caption id={captionId} className={visuallyHidden}>
               {t(($) => $.tabAll)}
             </caption>
