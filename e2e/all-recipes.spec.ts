@@ -43,6 +43,14 @@ test.describe("recipes table without a character", () => {
     await expect(page.getByRole("table")).toBeVisible();
   });
 
+  test("the results have no controls", async ({ page }) => {
+    await expect(
+      page.getByRole("rowheader").getByRole("button", {
+        name: /Recién combinado|al inventario/,
+      }),
+    ).toHaveCount(0);
+  });
+
   test("a success note spans the ingredients and success columns", async ({
     page,
   }) => {
@@ -268,12 +276,18 @@ test.describe("recipes table with a character", () => {
     ]).getByRole("rowheader");
     await expect(result).toHaveAccessibleName(/Estocada veloz.*Éxito: 90 %/);
     await expect(result.locator("[data-character]")).toHaveCount(0);
-    const [pill, chance] = await Promise.all([
-      result.locator("[data-category]").first().boundingBox(),
-      result.getByText("90 %").boundingBox(),
-    ]);
-    // The percentage is on a second line, with a gap under the pill.
-    expect(pill && chance && chance.y - (pill.y + pill.height) >= 4).toBe(true);
+    const [button, chance] = [
+      await result
+        .getByRole("button", { name: "Recién combinado" })
+        .boundingBox(),
+      await result.getByText("90 %").boundingBox(),
+    ];
+    if (!button || !chance) throw new Error("No boxes");
+    // The percentage is on the line of the button, right after it.
+    expect(chance.x).toBeGreaterThanOrEqual(button.x + button.width);
+    const middle = (box: { y: number; height: number }) =>
+      box.y + box.height / 2;
+    expect(Math.abs(middle(chance) - middle(button))).toBeLessThan(2);
   });
 
   test("a 100 % recipe shows no percentage", async ({ page }) => {
@@ -281,6 +295,67 @@ test.describe("recipes table with a character", () => {
       .first()
       .getByRole("rowheader");
     await expect(result).not.toContainText("%");
+  });
+
+  test("each result has its inventory controls and the just melded button", async ({
+    page,
+  }) => {
+    const rowHeaders = page.getByRole("rowheader");
+    await expect(rowHeaders).toHaveCount(184);
+    await expect(
+      rowHeaders.getByRole("button", { name: "Recién combinado" }),
+    ).toHaveCount(184);
+    await expect(
+      rowHeaders.getByRole("button", { name: /^Añadir .* al inventario$/ }),
+    ).toHaveCount(184);
+
+    const row = recipeRow(page, "Estocada veloz", ["Cisco", "Impulso aéreo"]);
+    const result = row.getByRole("rowheader");
+    const count = (name: string, value: number) =>
+      row.getByRole("group", { name: `${name} en el inventario: ${value}` });
+    await result
+      .getByRole("button", { name: "Añadir Estocada veloz al inventario" })
+      .click();
+    await expect(count("Estocada veloz", 1)).toBeVisible();
+    // The controls are not part of the name of the row.
+    await expect(result).toHaveAccessibleName(
+      /^Estocada veloz \(.+\) Éxito: 90 %$/,
+    );
+
+    for (const ingredient of ["Cisco", "Impulso aéreo"]) {
+      await row
+        .getByRole("button", { name: `Añadir ${ingredient} al inventario` })
+        .click();
+    }
+    await result.getByRole("button", { name: "Recién combinado" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Confirmar" })
+      .click();
+    await expect(count("Estocada veloz", 2)).toBeVisible();
+    await expect(count("Cisco", 0)).toBeVisible();
+    await expect(count("Impulso aéreo", 0)).toBeVisible();
+  });
+
+  test("on a phone, the result column scrolls away with the table", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const first = page.getByRole("rowheader").first();
+    await expect(first).toHaveCSS("position", "static");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(first).toHaveCSS("position", "sticky");
+  });
+
+  test("a recipe below the low limit also has the just melded button", async ({
+    page,
+  }) => {
+    // The table shows these recipes even when the recipe trees hide them (R27a).
+    const low = page
+      .getByRole("rowheader", { name: /Éxito: [1-6]?\d\D?%$/ })
+      .first();
+    await low.getByRole("button", { name: "Recién combinado" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 
   test("an on/off ability keeps its switch in the pill", async ({ page }) => {

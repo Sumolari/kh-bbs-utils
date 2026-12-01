@@ -258,6 +258,7 @@ test.describe("meld dialog", () => {
       .first()
       .click();
     const button = page
+      .getByRole("listitem")
       .getByRole("button", { name: /Recién combinado/ })
       .first();
     await button.click();

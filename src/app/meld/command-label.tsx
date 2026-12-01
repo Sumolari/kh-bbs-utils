@@ -251,7 +251,7 @@ export function CrystalInventoryPill({
 
 /**
  * A command bar. With a selected character it can show the owned outline and the inventory controls;
- * `inventory={false}` shows neither (for example the results in the recipe table).
+ * `inventory={false}` shows neither (for example the recipes in the credits tab).
  */
 export function CommandLabel({
   command,

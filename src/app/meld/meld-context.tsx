@@ -7,13 +7,10 @@ import type {
   SkillId,
   SkillIngredientId,
 } from "@/data/types";
-import {
-  type CharacterRecipe,
-  getMeldData,
-  type MeldData,
-} from "@/meld/character-data";
+import { getMeldData, type MeldData } from "@/meld/character-data";
 import type { CharacterInventory } from "@/meld/inventory";
 import { setInventory, useInventory } from "@/meld/inventory-store";
+import type { Recipe } from "@/meld/recipes";
 
 interface MeldContextValue {
   character: CharacterId;
@@ -22,7 +19,7 @@ interface MeldContextValue {
   updateInventory: (
     update: (inventory: CharacterInventory) => CharacterInventory,
   ) => void;
-  requestMeld: (recipe: CharacterRecipe) => void;
+  requestMeld: (recipe: Recipe) => void;
 }
 
 const MeldContext = createContext<MeldContextValue | null>(null);

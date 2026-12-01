@@ -7,7 +7,7 @@ import shapes from "@/app/ui/shapes.module.css";
 import { type TabItem, TabPanel, Tabs } from "@/app/ui/tabs";
 import { visuallyHidden } from "@/app/ui/visually-hidden";
 import type { CharacterId } from "@/data/types";
-import type { CharacterRecipe } from "@/meld/character-data";
+import type { Recipe } from "@/meld/recipes";
 import {
   type MeldUrlState,
   parseUrlState,
@@ -37,7 +37,7 @@ function useUrlState() {
 export function MeldApp() {
   const { t } = useTranslation("ui");
   const { state, hrefFor } = useUrlState();
-  const [meldRecipe, setMeldRecipe] = useState<CharacterRecipe | null>(null);
+  const [meldRecipe, setMeldRecipe] = useState<Recipe | null>(null);
   const id = useId();
   // The link of the selected character clears it. Without a character inventory cannot open,
   // so the tool goes back to recipes.

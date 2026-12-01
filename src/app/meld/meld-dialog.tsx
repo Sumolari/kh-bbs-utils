@@ -4,8 +4,8 @@ import { Button } from "@/app/ui/button";
 import { Dialog, DialogActions, DialogTitle } from "@/app/ui/dialog";
 import { Muted } from "@/app/ui/muted";
 import { ALL_SKILL_INGREDIENT_IDS, type SkillIngredientId } from "@/data/types";
-import type { CharacterRecipe } from "@/meld/character-data";
 import { applyMeld, missingIngredients } from "@/meld/inventory";
+import type { Recipe } from "@/meld/recipes";
 import { skillFor } from "@/meld/skills";
 import { CrystalPill } from "./badges";
 import { useMeld, useNames } from "./meld-context";
@@ -16,7 +16,7 @@ export function MeldDialog({
   recipe,
   onClose,
 }: {
-  recipe: CharacterRecipe | null;
+  recipe: Recipe | null;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -46,7 +46,7 @@ function MeldForm({
   titleId,
   close,
 }: {
-  recipe: CharacterRecipe;
+  recipe: Recipe;
   titleId: string;
   close: () => void;
 }) {

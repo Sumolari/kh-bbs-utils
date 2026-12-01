@@ -78,6 +78,7 @@ export const APP_PAGES: AppPage[] = [
         .first()
         .click();
       await page
+        .getByRole("listitem")
         .getByRole("button", { name: /Recién combinado/ })
         .first()
         .click();

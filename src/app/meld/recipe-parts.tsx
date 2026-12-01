@@ -9,10 +9,7 @@ import {
   type SkillTypeId,
 } from "@/data/types";
 import { abilityCommand } from "@/meld/abilities";
-import {
-  type CharacterRecipe,
-  LOW_PERCENTAGE_LIMIT,
-} from "@/meld/character-data";
+import { LOW_PERCENTAGE_LIMIT } from "@/meld/character-data";
 import { conflictFor, type Recipe } from "@/meld/recipes";
 import { skillFor } from "@/meld/skills";
 import {
@@ -148,7 +145,7 @@ export function ConflictMark({ recipe }: { recipe: Recipe }) {
   );
 }
 
-export function JustMeldedButton({ recipe }: { recipe: CharacterRecipe }) {
+export function JustMeldedButton({ recipe }: { recipe: Recipe }) {
   const { t } = useTranslation("ui");
   const { requestMeld } = useMeld();
   return (
@@ -162,7 +159,7 @@ export function RecipeFormula({
   recipe,
   stepper = true,
 }: {
-  recipe: CharacterRecipe;
+  recipe: Recipe;
   stepper?: boolean;
 }) {
   const [first, second] = recipe.ingredients;
