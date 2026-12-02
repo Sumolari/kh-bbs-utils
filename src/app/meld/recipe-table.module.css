@@ -126,7 +126,7 @@
   gap: var(--space-xs);
 }
 
-/* The "just melded" button, then the percentage. */
+/* The meld button, then the percentage. */
 .resultMeld {
   display: flex;
   align-items: center;

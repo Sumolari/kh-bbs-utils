@@ -79,7 +79,7 @@ export const APP_PAGES: AppPage[] = [
         .click();
       await page
         .getByRole("listitem")
-        .getByRole("button", { name: /Recién combinado/ })
+        .getByRole("button", { name: "Combinar", exact: true })
         .first()
         .click();
       await page.getByRole("dialog").waitFor();

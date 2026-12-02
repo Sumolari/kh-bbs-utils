@@ -64,7 +64,7 @@ function MeldForm({
         updateInventory((current) => applyMeld(current, recipe, crystal))
       }
     >
-      <DialogTitle id={titleId}>{t(($) => $.justMelded)}</DialogTitle>
+      <DialogTitle id={titleId}>{t(($) => $.meld)}</DialogTitle>
       <p>
         <RecipeFormula recipe={recipe} stepper={false} />
       </p>

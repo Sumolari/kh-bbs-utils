@@ -259,7 +259,7 @@ test.describe("meld dialog", () => {
       .click();
     const button = page
       .getByRole("listitem")
-      .getByRole("button", { name: /Recién combinado/ })
+      .getByRole("button", { name: "Combinar", exact: true })
       .first();
     await button.click();
     await expect(page.getByRole("dialog")).toBeVisible();

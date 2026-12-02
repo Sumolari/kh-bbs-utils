@@ -46,7 +46,7 @@ test.describe("recipes table without a character", () => {
   test("the results have no controls", async ({ page }) => {
     await expect(
       page.getByRole("rowheader").getByRole("button", {
-        name: /Recién combinado|al inventario/,
+        name: /^Combinar$|al inventario/,
       }),
     ).toHaveCount(0);
   });
@@ -277,9 +277,7 @@ test.describe("recipes table with a character", () => {
     await expect(result).toHaveAccessibleName(/Estocada veloz.*Éxito: 90 %/);
     await expect(result.locator("[data-character]")).toHaveCount(0);
     const [button, chance] = [
-      await result
-        .getByRole("button", { name: "Recién combinado" })
-        .boundingBox(),
+      await result.getByRole("button", { name: "Combinar" }).boundingBox(),
       await result.getByText("90 %").boundingBox(),
     ];
     if (!button || !chance) throw new Error("No boxes");
@@ -297,13 +295,13 @@ test.describe("recipes table with a character", () => {
     await expect(result).not.toContainText("%");
   });
 
-  test("each result has its inventory controls and the just melded button", async ({
+  test("each result has its inventory controls and the meld button", async ({
     page,
   }) => {
     const rowHeaders = page.getByRole("rowheader");
     await expect(rowHeaders).toHaveCount(184);
     await expect(
-      rowHeaders.getByRole("button", { name: "Recién combinado" }),
+      rowHeaders.getByRole("button", { name: "Combinar" }),
     ).toHaveCount(184);
     await expect(
       rowHeaders.getByRole("button", { name: /^Añadir .* al inventario$/ }),
@@ -327,7 +325,7 @@ test.describe("recipes table with a character", () => {
         .getByRole("button", { name: `Añadir ${ingredient} al inventario` })
         .click();
     }
-    await result.getByRole("button", { name: "Recién combinado" }).click();
+    await result.getByRole("button", { name: "Combinar" }).click();
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Confirmar" })
@@ -347,14 +345,14 @@ test.describe("recipes table with a character", () => {
     await expect(first).toHaveCSS("position", "sticky");
   });
 
-  test("a recipe below the low limit also has the just melded button", async ({
+  test("a recipe below the low limit also has the meld button", async ({
     page,
   }) => {
     // The table shows these recipes even when the recipe trees hide them (R27a).
     const low = page
       .getByRole("rowheader", { name: /Éxito: [1-6]?\d\D?%$/ })
       .first();
-    await low.getByRole("button", { name: "Recién combinado" }).click();
+    await low.getByRole("button", { name: "Combinar" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 

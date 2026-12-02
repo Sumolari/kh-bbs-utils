@@ -18,7 +18,7 @@ import {
   ChanceBadge,
   ConflictMark,
   CrystalSkills,
-  JustMeldedButton,
+  MeldButton,
 } from "./recipe-parts";
 import styles from "./recipe-tree.module.css";
 
@@ -169,7 +169,7 @@ function RecipeNode({
         </VisuallyHidden>
         <ChanceBadge chance={recipe.chance} />
         <ConflictMark recipe={recipe} />
-        <JustMeldedButton recipe={recipe} />
+        <MeldButton recipe={recipe} />
       </div>
       <CrystalSkills skillType={recipe.skillType} />
       <ul className={styles.ingredients}>
