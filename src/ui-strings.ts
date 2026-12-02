@@ -49,7 +49,7 @@ export const UI_ES = {
   noSkillShotlock: "Los tiros certeros no dan habilidades.",
 
   chance: "{{value}} %",
-  justMelded: "Recién combinado",
+  meld: "Combinar",
   repeats: "Se repite",
   repeatsTitle: "Este comando ya está más arriba en esta rama.",
   hiddenLow: "Recetas ocultas por debajo del {{limit}} %: {{count}}",
@@ -192,7 +192,7 @@ export const UI_EN: Record<keyof typeof UI_ES, string> = {
   noSkillShotlock: "Shotlocks give no skills.",
 
   chance: "{{value}}%",
-  justMelded: "Just melded",
+  meld: "Meld",
   repeats: "Repeats",
   repeatsTitle: "This command is already higher in this branch.",
   hiddenLow: "Hidden recipes below {{limit}}%: {{count}}",

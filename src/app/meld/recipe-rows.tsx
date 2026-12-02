@@ -13,7 +13,7 @@ import { categoryOf } from "./badges";
 import { CharacterChances, NotAvailable } from "./character-chances";
 import { AbilityInventory, CommandLabel } from "./command-label";
 import { useNames } from "./meld-context";
-import { ConflictMark, JustMeldedButton } from "./recipe-parts";
+import { ConflictMark, MeldButton } from "./recipe-parts";
 import styles from "./recipe-table.module.css";
 import { IngredientTrees } from "./recipe-tree";
 
@@ -78,7 +78,7 @@ export function RecipeRows({
             <CommandLabel command={recipe.result} />
             {character && (
               <span className={styles.resultMeld}>
-                <JustMeldedButton recipe={recipe} />
+                <MeldButton recipe={recipe} />
                 {shownChance !== undefined && (
                   <span>
                     <VisuallyHidden>{t(($) => $.colChance)}: </VisuallyHidden>

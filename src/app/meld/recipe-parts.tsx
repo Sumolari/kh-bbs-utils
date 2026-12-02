@@ -145,12 +145,12 @@ export function ConflictMark({ recipe }: { recipe: Recipe }) {
   );
 }
 
-export function JustMeldedButton({ recipe }: { recipe: Recipe }) {
+export function MeldButton({ recipe }: { recipe: Recipe }) {
   const { t } = useTranslation("ui");
   const { requestMeld } = useMeld();
   return (
     <Button tint="green" size="small" onClick={() => requestMeld(recipe)}>
-      {t(($) => $.justMelded)}
+      {t(($) => $.meld)}
     </Button>
   );
 }
