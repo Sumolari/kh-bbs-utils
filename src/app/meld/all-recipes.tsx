@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Checkbox, CheckboxLink } from "@/app/ui/checkbox";
 import { cx } from "@/app/ui/class-names";
@@ -23,17 +23,18 @@ import {
   type Recipe,
 } from "@/meld/recipes";
 import { skillFor } from "@/meld/skills";
+import {
+  DEFAULT_RECIPE_SORT,
+  type RecipeSortKey,
+  useRecipesView,
+} from "@/meld/view-state";
 import { type ActiveFilter, ActiveFilters } from "./active-filters";
 import { CrystalGem, categoryOf } from "./badges";
 import { type FilterOption, HeaderFilter } from "./header-filter";
 import { useNames, useOptionalMeld } from "./meld-context";
 import { RecipeRows } from "./recipe-rows";
 import styles from "./recipe-table.module.css";
-import { type Sort, SortButton, sortState } from "./sort-button";
-
-type SortKey = "result" | "ingredients" | "chance";
-
-const DEFAULT_SORT = { key: "result", direction: 1 } as const;
+import { SortButton, sortState } from "./sort-button";
 
 function uniqueOptions<T extends string>(
   ids: Iterable<T>,
@@ -64,17 +65,24 @@ export function AllRecipes({
   const character = meld?.character;
   const captionId = useId();
   const initials = crystalInitials(names.crystal);
-  const [chosenSort, setSort] = useState<Sort<SortKey>>(DEFAULT_SORT);
+  const [view, updateView] = useRecipesView(character ?? "none");
   // With a character there is no success column, so its sort does not apply.
   const sort =
-    character && chosenSort.key === "chance" ? DEFAULT_SORT : chosenSort;
-  const [results, setResults] = useState<ReadonlySet<CommandId>>(new Set());
-  const [ingredients, setIngredients] = useState<ReadonlySet<CommandId>>(
-    new Set(),
-  );
-  const [abilities, setAbilities] = useState<ReadonlySet<SkillId>>(new Set());
-  const [onlyUnconfirmed, setOnlyUnconfirmed] = useState(false);
-  const [availableFirst, setAvailableFirst] = useState(false);
+    character && view.sort.key === "chance" ? DEFAULT_RECIPE_SORT : view.sort;
+  const results = new Set(view.results);
+  const ingredients = new Set(view.ingredients);
+  const abilities = new Set(view.abilities);
+  const { onlyUnconfirmed, availableFirst } = view;
+  const setResults = (selected: ReadonlySet<CommandId>) =>
+    updateView({ results: [...selected] });
+  const setIngredients = (selected: ReadonlySet<CommandId>) =>
+    updateView({ ingredients: [...selected] });
+  const setAbilities = (selected: ReadonlySet<SkillId>) =>
+    updateView({ abilities: [...selected] });
+  const setOnlyUnconfirmed = (checked: boolean) =>
+    updateView({ onlyUnconfirmed: checked });
+  const setAvailableFirst = (checked: boolean) =>
+    updateView({ availableFirst: checked });
 
   const usable = character
     ? ALL_RECIPES.filter((recipe) => recipe.percentage[character] !== undefined)
@@ -162,10 +170,12 @@ export function AllRecipes({
         ]
       : sorted;
 
-  const onSort = (key: SortKey) =>
-    setSort({
-      key,
-      direction: sort.key === key ? (sort.direction === 1 ? -1 : 1) : 1,
+  const onSort = (key: RecipeSortKey) =>
+    updateView({
+      sort: {
+        key,
+        direction: sort.key === key ? (sort.direction === 1 ? -1 : 1) : 1,
+      },
     });
 
   const activeFilters: ActiveFilter[] = [
@@ -194,12 +204,13 @@ export function AllRecipes({
     })),
   ];
 
-  const clearAll = () => {
-    setResults(new Set());
-    setIngredients(new Set());
-    setAbilities(new Set());
-    setOnlyUnconfirmed(false);
-  };
+  const clearAll = () =>
+    updateView({
+      results: [],
+      ingredients: [],
+      abilities: [],
+      onlyUnconfirmed: false,
+    });
 
   return (
     <Stack>

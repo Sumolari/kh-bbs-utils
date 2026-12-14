@@ -20,6 +20,7 @@ import {
   parseInventory,
 } from "@/meld/inventory";
 import { setInventory, useInventory } from "@/meld/inventory-store";
+import { useInventoryView } from "@/meld/view-state";
 import { CategoryIcon, CategoryName, categoryOf } from "./badges";
 import { Combobox } from "./combobox";
 import { CommandLabel, CrystalInventoryPill } from "./command-label";
@@ -33,10 +34,12 @@ export function InventoryTab() {
   const allInventories = useInventory();
   const names = useNames();
   const id = useId();
-  const [filter, setFilter] = useState("");
-  const [onlyOwned, setOnlyOwned] = useState(false);
-  // null: the "Comandos" tab, all types.
-  const [typeFilter, setTypeFilter] = useState<CommandCategory | null>(null);
+  const [view, updateView] = useInventoryView(character);
+  const { search: filter, onlyOwned, category: typeFilter } = view;
+  const setFilter = (search: string) => updateView({ search });
+  const setOnlyOwned = (checked: boolean) => updateView({ onlyOwned: checked });
+  const setTypeFilter = (category: CommandCategory | null) =>
+    updateView({ category });
   const [status, setStatus] = useState<string | null>(null);
   const [linkToCopy, setLinkToCopy] = useState<string | null>(null);
 
