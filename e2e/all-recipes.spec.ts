@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { waitForHydration } from "./helpers";
 
 function recipeRow(page: Page, result: string, ingredients: string[]) {
   let row = page
@@ -40,6 +41,7 @@ const recipeBodies = (page: Page) => page.locator("tbody");
 test.describe("recipes table without a character", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/es?tab=all");
+    await waitForHydration(page);
     await expect(page.getByRole("table")).toBeVisible();
   });
 
@@ -260,6 +262,7 @@ test.describe("recipes table without a character", () => {
 test.describe("recipes table with a character", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/es?tab=all&character=terra");
+    await waitForHydration(page);
     await expect(page.getByRole("table")).toBeVisible();
   });
 
@@ -490,6 +493,7 @@ test.describe("recipes table with a character", () => {
 
   test("the inventory order option needs a character", async ({ page }) => {
     await page.goto("/es?tab=all");
+    await waitForHydration(page);
     await expect(page.getByRole("table")).toBeVisible();
     await expect(
       page.getByRole("checkbox", {

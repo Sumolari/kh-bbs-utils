@@ -21,7 +21,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: "es-ES",
-    trace: "retain-on-failure",
+    // A trace saves the DOM at each action; with the recipe table, that doubles the test time. CI
+    // runs a failed test again with a trace. Locally: `playwright test --trace on`.
+    trace: "on-first-retry",
     connectOptions: {
       wsEndpoint: `ws://127.0.0.1:${LINUX_BROWSER_PORT}/`,
       exposeNetwork: "<loopback>",
