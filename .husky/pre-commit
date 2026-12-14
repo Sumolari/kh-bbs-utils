@@ -3,4 +3,6 @@ git diff --cached --name-only --diff-filter=ACMR -z -- '*.svg' | xargs -0 -r sh 
 biome check --staged --no-errors-on-unmatched
 next typegen
 tsc --noEmit
+# The end-to-end tests use the production build (playwright.config.ts).
+next build
 playwright test --pass-with-no-tests

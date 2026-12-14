@@ -10,8 +10,8 @@
     "lint": "biome check",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "biome format --write",
-    "test:e2e": "playwright test",
-    "test:e2e:update": "playwright test --update-snapshots=all",
+    "test:e2e": "next build && playwright test",
+    "test:e2e:update": "next build && playwright test --update-snapshots=all",
     "prepare": "husky"
   },
   "dependencies": {

@@ -6,7 +6,7 @@ The app uses [Next.js](https://nextjs.org) 16 (App Router), React 19 with the Re
 
 ## Start the app
 
-Use `nix develop` to get Node.js and pnpm (see "Tests"), or install Node.js 22 and pnpm 10 yourself. Then:
+Use `nix develop` to get Node.js and pnpm (see "Tests"), or install Node.js 22 and pnpm 12 yourself. Then:
 
 ```bash
 pnpm install
@@ -24,7 +24,7 @@ pnpm start   # production server
 
 ## Tests
 
-The end-to-end tests use [Playwright](https://playwright.dev). They use the dev server on port 3000. If the server does not run, Playwright starts it.
+The end-to-end tests use [Playwright](https://playwright.dev). They use the production build on port 3010: `pnpm test:e2e` runs `next build`, then Playwright starts `next start`. A dev server on port 3000 can run at the same time. The production pages render about 2 times faster than the dev pages.
 
 The browser always runs in Linux, in the official Playwright image (`mcr.microsoft.com/playwright:v<version>-noble`, at the version of `@playwright/test`). Thus the screenshots are the same on a Mac and in CI. Next.js and the test runner stay on your computer. Playwright starts the container before the tests and stops it after them (`e2e/linux-browser.ts`).
 
@@ -57,7 +57,7 @@ A git `pre-commit` hook (`.husky/pre-commit`) runs these steps before each commi
 1. `svgo`: optimizes the staged SVG files and stages them again. It stages the full file, so it also stages the changes in an SVG file that you did not stage.
 2. `biome check --staged`: lint, format and import order of the staged files. It does not change files: run `pnpm format` to fix the format.
 3. `next typegen`, then `tsc --noEmit` (as `pnpm typecheck`): type check of the whole project.
-4. `playwright test` (`pnpm test:e2e`): all end-to-end tests, on the dev server on port 3000 (see "Tests"). This step takes about a minute.
+4. `next build`, then `playwright test`: all end-to-end tests, on the production build (see "Tests"). This step takes about 3 minutes.
 
 To skip the hooks once, for example for a work-in-progress commit, use `git commit --no-verify`.
 

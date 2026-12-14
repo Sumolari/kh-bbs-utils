@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { waitForImages } from "./helpers";
+import { waitForHydration, waitForImages } from "./helpers";
 
 export interface AppPage {
   name: string;
@@ -13,7 +13,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: true,
     open: async (page) => {
       await page.goto("/es?tab=credits");
-      await page.getByText("Jaeguer").waitFor();
+      await waitForHydration(page);
     },
   },
   {
@@ -21,7 +21,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: true,
     open: async (page) => {
       await page.goto("/es?character=terra&tab=inventory");
-      await page.getByText("Cristales").first().waitFor();
+      await waitForHydration(page);
     },
   },
   {
@@ -30,7 +30,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: false,
     open: async (page) => {
       await page.goto("/es?character=terra&tab=all");
-      await page.getByRole("table").waitFor();
+      await waitForHydration(page);
     },
   },
   {
@@ -38,7 +38,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: false,
     open: async (page) => {
       await page.goto("/es?tab=all");
-      await page.getByRole("table").waitFor();
+      await waitForHydration(page);
     },
   },
   {
@@ -46,7 +46,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: false,
     open: async (page) => {
       await page.goto("/es?tab=all");
-      await page.getByRole("table").waitFor();
+      await waitForHydration(page);
       await page.getByRole("button", { name: /^Filtrar Habilidades/ }).click();
       await page
         .getByRole("searchbox", { name: "Buscar en Habilidades" })
@@ -58,7 +58,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: false,
     open: async (page) => {
       await page.goto("/es?tab=all&character=terra");
-      await page.getByRole("table").waitFor();
+      await waitForHydration(page);
       await page.getByRole("button", { name: /^Filtrar Habilidades/ }).click();
       await page.getByRole("checkbox", { name: "Una vez más" }).check();
       await page.keyboard.press("Escape");
@@ -73,6 +73,7 @@ export const APP_PAGES: AppPage[] = [
     fullPage: false,
     open: async (page) => {
       await page.goto("/es?character=terra");
+      await waitForHydration(page);
       await page
         .getByRole("button", { name: /Mostrar recetas de/ })
         .first()

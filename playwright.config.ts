@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 import { LINUX_BROWSER_PORT } from "./e2e/linux-browser";
 
-// PORT=3001 tests another server, for example `pnpm build && pnpm start -p 3001`.
-const PORT = Number(process.env.PORT ?? 3000);
+// Not 3000: a dev server that runs there must not be reused. PORT=3001 tests another server, for
+// example `pnpm build && pnpm start -p 3001`.
+const PORT = Number(process.env.PORT ?? 3010);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -39,11 +40,11 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // A path, not "pnpm dev": pnpm or node_modules/.bin may not be on the PATH. next uses PORT.
-    // CI tests the production build (`pnpm build` runs before the tests); locally, the dev server.
-    command: process.env.CI
-      ? "node_modules/.bin/next start"
-      : "node_modules/.bin/next dev",
+    // A path, not "pnpm start": pnpm or node_modules/.bin may not be on the PATH.
+    // The production build: the pages render about 2× faster than with the dev server.
+    // `pnpm build` (or `pnpm test:e2e`) must run first.
+    command: "node_modules/.bin/next start",
+    env: { PORT: String(PORT) },
     url: `http://localhost:${PORT}/es`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
