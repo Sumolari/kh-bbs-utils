@@ -49,6 +49,11 @@
   font-size: var(--font-size-m);
 }
 
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 /* The border width does not change, so the button does not move. */
 .button:focus-visible,
 .button:active,
@@ -90,11 +95,6 @@
   );
   box-shadow: 0 0 6px 2px rgb(255 150 30 / 0.8);
   transform: translateY(-50%);
-}
-
-.button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 @media (pointer: coarse) {

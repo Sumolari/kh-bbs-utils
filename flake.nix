@@ -18,7 +18,7 @@
         default = pkgs.mkShell {
           packages = [
             pkgs.nodejs_22
-            pkgs.pnpm_10
+            pkgs.pnpm_12
             # Runs the Linux browser of the end-to-end tests.
             pkgs.podman
           ];

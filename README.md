@@ -35,7 +35,7 @@ You need one container runtime. The tests use the first one that they find: `pod
   - Linux: rootless Podman needs two things that Nix cannot supply. Install them one time:
     1. `newuidmap` and `newgidmap` (package `uidmap` on Debian and Ubuntu, `shadow-utils` on Fedora).
     2. Lines for your user in `/etc/subuid` and `/etc/subgid`. Most distributions add them when they create the user. If they are missing: `sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $USER`.
-    If there is no `/etc/containers/policy.json`, `nix develop` writes `~/.config/containers/policy.json`, which accepts all images. On NixOS, set `virtualisation.podman.enable = true` instead.
+       If there is no `/etc/containers/policy.json`, `nix develop` writes `~/.config/containers/policy.json`, which accepts all images. On NixOS, set `virtualisation.podman.enable = true` instead.
 - **Without Nix:** install Podman, Docker (your user must be able to run `docker` without `sudo`), or on macOS [Apple container](https://github.com/apple/container) (`brew install container`). Apple container starts its service and installs its Linux kernel on the first run.
 - The screenshots are for arm64 (Apple silicon Macs and the CI runner). On an x86_64 computer, a small number of pixels can be different.
 
