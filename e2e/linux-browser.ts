@@ -14,8 +14,14 @@ const READY_TIMEOUT_MS = 120_000;
 const { version } = playwrightPackage;
 const image = `mcr.microsoft.com/playwright:v${version}-noble`;
 
-// The first runtime that is installed. PLAYWRIGHT_CONTAINER_RUNTIME selects one.
-const RUNTIMES = ["podman", "docker", "container"] as const;
+// The first runtime that is installed. PLAYWRIGHT_CONTAINER_RUNTIME selects one. On macOS, Apple
+// container comes first: it runs each container in its own virtual machine, so other containers do
+// not slow the browser down. In a shared Podman machine, the suite took 84 to 345 s; with Apple
+// container, 59 to 105 s, with the same pixels.
+const RUNTIMES =
+  process.platform === "darwin"
+    ? (["container", "podman", "docker"] as const)
+    : (["podman", "docker", "container"] as const);
 type Runtime = (typeof RUNTIMES)[number];
 
 function succeeds(command: string, args: string[]) {
@@ -89,7 +95,8 @@ export default async function startLinuxBrowser() {
     startPodmanMachine();
   }
   if (runtime === "container") startAppleContainerService();
-  // A container from a test run that did not stop correctly keeps the port.
+  // The container of the last run stays after it stops (no --rm), so `<runtime> logs
+  // kh-bbs-utils-playwright` shows why it stopped. It also keeps the port, so it goes now.
   try {
     run(runtime, ["rm", "-f", CONTAINER_NAME], { quiet: true });
   } catch {
@@ -98,7 +105,6 @@ export default async function startLinuxBrowser() {
   run(runtime, [
     "run",
     "--detach",
-    "--rm",
     "--init",
     "--name",
     CONTAINER_NAME,
