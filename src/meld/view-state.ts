@@ -39,7 +39,7 @@ export interface InventoryView {
 export type RecipesScope = CharacterId | "none";
 
 // R35: each character has its own saved view.
-interface ViewState {
+export interface ViewState {
   recipes: Partial<Record<RecipesScope, RecipesView>>;
   inventory: Partial<Record<CharacterId, InventoryView>>;
 }
@@ -123,8 +123,10 @@ function parseViewState(value: unknown): ViewState {
   return state;
 }
 
+export const VIEW_STORAGE_KEY = "kh-bbs-utils.view.v1";
+
 const store = createLocalStore(
-  "kh-bbs-utils.view.v1",
+  VIEW_STORAGE_KEY,
   parseViewState,
   EMPTY_VIEW_STATE,
 );
