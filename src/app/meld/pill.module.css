@@ -46,6 +46,11 @@
   --slot: var(--slot-other);
 }
 
+.commandName {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-l);
+}
+
 /* A smaller bar for table cells. The height follows the buttons, so a switch in the bar is concentric. */
 .commandLabel[data-size="small"] {
   --cut: 8px;
@@ -74,11 +79,6 @@
 
 .commandLabel[data-owned]::after {
   height: 2px;
-}
-
-.commandName {
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-l);
 }
 
 .stepper {
@@ -172,9 +172,9 @@ label:has(> input:focus-visible) .toggleMark {
 }
 
 @media (hover: hover) {
+  label:hover .toggleMark,
   .stepperButton:not(:disabled):hover,
-  .toggleButton:hover .toggleMark,
-  label:hover .toggleMark {
+  .toggleButton:hover .toggleMark {
     filter: brightness(1.18);
     box-shadow: var(--ring-hover);
   }

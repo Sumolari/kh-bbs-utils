@@ -21,6 +21,13 @@
   color: var(--help-text);
 }
 
+/* The names that the page thanks: yellow, with a yellow underline in a link. --gold is yellow in the
+   dark theme and a dark gold in the light theme, where yellow text has too little contrast. */
+.thanked {
+  color: var(--gold);
+  text-decoration-color: var(--gold);
+}
+
 .linkText,
 .link .thanked {
   text-decoration: underline;
@@ -68,13 +75,6 @@
   color: var(--muted);
   font-weight: var(--font-weight-heavy);
   font-size: var(--font-size-xl);
-}
-
-/* The names that the page thanks: yellow, with a yellow underline in a link. --gold is yellow in the
-   dark theme and a dark gold in the light theme, where yellow text has too little contrast. */
-.thanked {
-  color: var(--gold);
-  text-decoration-color: var(--gold);
 }
 
 .subheading {
