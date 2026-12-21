@@ -1,0 +1,9 @@
+{
+  "redirects": [],
+  "headers": [],
+  "languageRedirect": {
+    "languages": ["en", "es"],
+    "defaultLanguage": "es",
+    "excludePrefixes": ["/_next"]
+  }
+}
