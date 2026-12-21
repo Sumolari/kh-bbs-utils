@@ -4,8 +4,7 @@ import { type ComponentProps, useSyncExternalStore } from "react";
 // The controls that change the query string are links, so a click always opens the right URL, also
 // before hydration or without JavaScript. After hydration, a click only adds a history entry:
 // Next.js gives the new URL to useSearchParams, and the page renders again with the data that it
-// already has. A Link navigation would request the page from the server, because the page renders
-// for each request.
+// already has.
 // Next.js starts to watch history.pushState in an effect after hydration. React runs the effects
 // before the next render, so a link that renders as hydrated always comes after that effect. Until
 // then, Link does its usual navigation, which is slower but correct.

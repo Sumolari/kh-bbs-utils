@@ -12,7 +12,7 @@ export const APP_PAGES: AppPage[] = [
     name: "credits",
     fullPage: true,
     open: async (page) => {
-      await page.goto("/es?tab=credits");
+      await page.goto("/es/credits");
       await waitForHydration(page);
     },
   },
@@ -20,7 +20,7 @@ export const APP_PAGES: AppPage[] = [
     name: "inventory",
     fullPage: true,
     open: async (page) => {
-      await page.goto("/es?character=terra&tab=inventory");
+      await page.goto("/es/terra/inventory");
       await waitForHydration(page);
     },
   },
@@ -29,7 +29,7 @@ export const APP_PAGES: AppPage[] = [
     name: "all-recipes",
     fullPage: false,
     open: async (page) => {
-      await page.goto("/es?character=terra&tab=all");
+      await page.goto("/es/terra/all");
       await waitForHydration(page);
     },
   },
@@ -37,7 +37,7 @@ export const APP_PAGES: AppPage[] = [
     name: "all-recipes-no-character",
     fullPage: false,
     open: async (page) => {
-      await page.goto("/es?tab=all");
+      await page.goto("/es/all");
       await waitForHydration(page);
     },
   },
@@ -45,7 +45,7 @@ export const APP_PAGES: AppPage[] = [
     name: "all-recipes-filter-open",
     fullPage: false,
     open: async (page) => {
-      await page.goto("/es?tab=all");
+      await page.goto("/es/all");
       await waitForHydration(page);
       await page.getByRole("button", { name: /^Filtrar Habilidades/ }).click();
       await page
@@ -57,7 +57,7 @@ export const APP_PAGES: AppPage[] = [
     name: "all-recipes-filtered",
     fullPage: false,
     open: async (page) => {
-      await page.goto("/es?tab=all&character=terra");
+      await page.goto("/es/terra/all");
       await waitForHydration(page);
       await page.getByRole("button", { name: /^Filtrar Habilidades/ }).click();
       await page.getByRole("checkbox", { name: "Una vez más" }).check();
@@ -72,7 +72,7 @@ export const APP_PAGES: AppPage[] = [
     name: "meld-dialog",
     fullPage: false,
     open: async (page) => {
-      await page.goto("/es?character=terra");
+      await page.goto("/es/terra");
       await waitForHydration(page);
       await page
         .getByRole("button", { name: /Mostrar recetas de/ })

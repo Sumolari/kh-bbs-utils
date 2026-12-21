@@ -3,6 +3,8 @@ git diff --cached --name-only --diff-filter=ACMR -z -- '*.svg' | xargs -0 -r sh 
 biome check --staged --no-errors-on-unmatched
 next typegen
 tsc --noEmit
-# The end-to-end tests use the production build (playwright.config.ts).
+# The end-to-end tests use the production build (playwright.config.ts): the steps of `pnpm build`.
+# pnpm is not always in the PATH of a git hook.
 next build
+node scripts/image-variants.mts
 playwright test --pass-with-no-tests

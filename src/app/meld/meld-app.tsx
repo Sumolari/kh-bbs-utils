@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useId, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import shapes from "@/app/ui/shapes.module.css";
 import { type TabItem, TabPanel, Tabs } from "@/app/ui/tabs";
@@ -12,7 +12,8 @@ import {
   type MeldUrlState,
   parseUrlState,
   type Tab,
-  urlStateToSearch,
+  urlFor,
+  urlForLegacyQuery,
 } from "@/meld/url-state";
 import { AllRecipes } from "./all-recipes";
 import { CharacterButtons } from "./character-buttons";
@@ -24,19 +25,42 @@ import styles from "./meld-app.module.css";
 import { MeldProvider } from "./meld-context";
 import { MeldDialog } from "./meld-dialog";
 
-function useUrlState() {
-  const searchParams = useSearchParams();
+// The navigation controls are links that change the URL with history.pushState. Next.js gives the
+// new URL to usePathname and useSearchParams, and the view renders again.
+function useUrlState(searchParams: URLSearchParams) {
   const pathname = usePathname();
-  const state = parseUrlState(searchParams);
-  // The navigation controls are links to these URLs.
+  const [, language = ""] = pathname.split("/");
+  const state = parseUrlState(pathname, searchParams);
   const hrefFor = (patch: Partial<MeldUrlState>) =>
-    pathname + urlStateToSearch({ ...state, ...patch });
+    urlFor(language, { ...state, ...patch });
   return { state, hrefFor };
 }
 
+const NO_QUERY = new URLSearchParams();
+
+// The static HTML has no query: the build renders the fallback, with the low filter off. The
+// browser then renders the view with the query.
 export function MeldApp() {
+  return (
+    <Suspense fallback={<MeldView searchParams={NO_QUERY} />}>
+      <MeldViewWithQuery />
+    </Suspense>
+  );
+}
+
+function MeldViewWithQuery() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const legacyUrl = urlForLegacyQuery(pathname, searchParams);
+  useEffect(() => {
+    if (legacyUrl) window.history.replaceState(null, "", legacyUrl);
+  }, [legacyUrl]);
+  return <MeldView searchParams={searchParams} />;
+}
+
+function MeldView({ searchParams }: { searchParams: URLSearchParams }) {
   const { t } = useTranslation("ui");
-  const { state, hrefFor } = useUrlState();
+  const { state, hrefFor } = useUrlState(searchParams);
   const [meldRecipe, setMeldRecipe] = useState<Recipe | null>(null);
   const id = useId();
   // The link of the selected character clears it. Without a character inventory cannot open,

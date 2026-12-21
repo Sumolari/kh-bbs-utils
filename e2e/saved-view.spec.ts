@@ -7,7 +7,7 @@ const unconfirmed = (page: Page) =>
 test("the Recetas filters, options and sort stay after a reload", async ({
   page,
 }) => {
-  await page.goto("/es?tab=all");
+  await page.goto("/es/all");
   await waitForHydration(page);
   await page.getByRole("button", { name: /^Filtrar Resultado/ }).click();
   await page
@@ -34,7 +34,7 @@ test("the Recetas filters, options and sort stay after a reload", async ({
 });
 
 test("each character has its own Recetas view", async ({ page }) => {
-  await page.goto("/es?character=terra&tab=all");
+  await page.goto("/es/terra/all");
   await waitForHydration(page);
   await unconfirmed(page).check();
   await page
@@ -43,14 +43,14 @@ test("each character has its own Recetas view", async ({ page }) => {
     })
     .check();
 
-  await page.goto("/es?character=aqua&tab=all");
+  await page.goto("/es/aqua/all");
   await waitForHydration(page);
   await expect(unconfirmed(page)).not.toBeChecked();
-  await page.goto("/es?tab=all");
+  await page.goto("/es/all");
   await waitForHydration(page);
   await expect(unconfirmed(page)).not.toBeChecked();
 
-  await page.goto("/es?character=terra&tab=all");
+  await page.goto("/es/terra/all");
   await waitForHydration(page);
   await expect(unconfirmed(page)).toBeChecked();
   await expect(
@@ -67,7 +67,7 @@ test("the Inventario filters stay after a reload, for each character", async ({
   const onlyOwned = page.getByRole("checkbox", { name: "Solo los que tengo" });
   const magic = page.getByRole("button", { name: "Magia" });
 
-  await page.goto("/es?character=terra&tab=inventory");
+  await page.goto("/es/terra/inventory");
   await waitForHydration(page);
   await magic.click();
   await search.fill("fuego");
@@ -79,7 +79,7 @@ test("the Inventario filters stay after a reload, for each character", async ({
   await expect(search).toHaveValue("fuego");
   await expect(onlyOwned).toBeChecked();
 
-  await page.goto("/es?character=ventus&tab=inventory");
+  await page.goto("/es/ventus/inventory");
   await waitForHydration(page);
   await expect(magic).toHaveAttribute("aria-pressed", "false");
   await expect(search).toHaveValue("");

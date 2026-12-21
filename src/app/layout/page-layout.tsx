@@ -24,8 +24,9 @@ function LanguageLinks({ search }: { search: string }) {
     <Link
       key={lang}
       href={hrefFor(lang)}
-      // The other language loads in the background, so a change of language is fast.
-      prefetch={i18n.language !== lang}
+      // The other language loads in the background, so a change of language is fast. Not `true`: in a
+      // static export, that prefetch requests the page URL without ".txt" and gets the HTML.
+      prefetch={i18n.language === lang ? false : "auto"}
       lang={lang}
       aria-current={i18n.language === lang ? "true" : undefined}
       className={`${buttonClassName} ${styles.languageLink}`}

@@ -42,10 +42,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // A path, not "pnpm start": pnpm or node_modules/.bin may not be on the PATH.
-    // The production build: the pages render about 2× faster than with the dev server.
-    // `pnpm build` (or `pnpm test:e2e`) must run first.
-    command: "node_modules/.bin/next start",
+    // The static build in out/: `pnpm build` (or `pnpm test:e2e`) must run first.
+    command: "node e2e/static-server.mjs",
     env: { PORT: String(PORT) },
     url: `http://localhost:${PORT}/es`,
     reuseExistingServer: !process.env.CI,

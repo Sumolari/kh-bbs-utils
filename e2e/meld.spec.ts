@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { describeFocus, waitForHydration } from "./helpers";
+import { describeFocus, waitForHydration, waitForImages } from "./helpers";
 
 test.describe("character selection", () => {
   test("without a character, the header has the same character buttons", async ({
@@ -27,7 +27,7 @@ test.describe("character selection", () => {
     await page.goto("/es");
     await waitForHydration(page);
     await page.getByRole("radio", { name: "Terra" }).click();
-    await expect(page).toHaveURL(/character=terra/);
+    await expect(page).toHaveURL(/\/terra(\/|\?|$)/);
     await expect(page.getByRole("radio", { name: "Terra" })).toBeFocused();
     await expect(
       page.getByRole("tab", { name: "Recetas", exact: true }),
@@ -37,7 +37,7 @@ test.describe("character selection", () => {
   test("clicking the selected character clears it and opens Recetas", async ({
     page,
   }) => {
-    await page.goto("/es?character=aqua&tab=inventory");
+    await page.goto("/es/aqua/inventory");
     await waitForHydration(page);
     await page.getByRole("radio", { name: "Aqua" }).click();
     await expect(page).toHaveURL(/\/es$/);
@@ -46,7 +46,7 @@ test.describe("character selection", () => {
   });
 
   test("Space on the selected character clears it", async ({ page }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await page.getByRole("radio", { name: "Terra" }).focus();
     await page.keyboard.press("Space");
@@ -55,13 +55,13 @@ test.describe("character selection", () => {
   });
 
   test("a held Space key clicks only once", async ({ page }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await page.getByRole("radio", { name: "Terra" }).focus();
     // The second down event is a key repeat.
     await page.keyboard.down("Space");
     await page.keyboard.down("Space");
-    await expect(page).toHaveURL(/character=terra/);
+    await expect(page).toHaveURL(/\/terra(\/|\?|$)/);
     await page.keyboard.up("Space");
     await expect(page).toHaveURL(/\/es$/);
     await expect(page.getByRole("radio", { name: "Terra" })).not.toBeChecked();
@@ -70,11 +70,11 @@ test.describe("character selection", () => {
   test("arrow keys change the character and keep the focus on it", async ({
     page,
   }) => {
-    await page.goto("/es?character=ventus&tab=inventory");
+    await page.goto("/es/ventus/inventory");
     await waitForHydration(page);
     await page.getByRole("radio", { name: "Ventus" }).focus();
     await page.keyboard.press("ArrowLeft");
-    await expect(page).toHaveURL(/character=terra/);
+    await expect(page).toHaveURL(/\/terra(\/|\?|$)/);
     await expect(page.getByRole("radio", { name: "Terra" })).toBeFocused();
   });
 });
@@ -82,35 +82,41 @@ test.describe("character selection", () => {
 test.describe("navigation without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the character, tab and low-percentage links load the right page", async ({
-    page,
-  }) => {
+  test("the character and tab links load the right page", async ({ page }) => {
     const terra = page.getByRole("radio", { name: "Terra" });
-    const lowOption = page.getByRole("checkbox", {
-      name: /Mostrar recetas por debajo/,
-    });
     await page.goto("/es");
     await terra.click();
-    await expect(page).toHaveURL(/\/es\?character=terra$/);
+    await expect(page).toHaveURL(/\/es\/terra$/);
     await expect(terra).toBeChecked();
     await page.getByRole("tab", { name: "Inventario" }).click();
-    await expect(page).toHaveURL(/\/es\?character=terra&tab=inventory$/);
+    await expect(page).toHaveURL(/\/es\/terra\/inventory$/);
     await expect(page.getByRole("tab", { name: "Inventario" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
     await page.getByRole("tab", { name: "Recetas", exact: true }).click();
-    await lowOption.click();
-    await expect(page).toHaveURL(/\/es\?character=terra&tab=all&low=1$/);
-    await expect(lowOption).toBeChecked();
+    await expect(page).toHaveURL(/\/es\/terra\/all$/);
     // The link of the selected character clears it.
     await terra.click();
-    await expect(page).toHaveURL(/\/es\?tab=all&low=1$/);
+    await expect(page).toHaveURL(/\/es\/all$/);
     await expect(terra).not.toBeChecked();
   });
 
+  // The static HTML has no query, so the low-percentage option needs JavaScript.
+  test("the low-percentage link opens the page with the option off", async ({
+    page,
+  }) => {
+    const lowOption = page.getByRole("checkbox", {
+      name: /Mostrar recetas por debajo/,
+    });
+    await page.goto("/es/terra/all");
+    await lowOption.click();
+    await expect(page).toHaveURL(/\/es\/terra\/all\?low=1$/);
+    await expect(lowOption).not.toBeChecked();
+  });
+
   test("Tab reaches each character and each tab", async ({ page }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     for (const name of ["Aqua", "Terra", "Ventus"]) {
       await expect(page.getByRole("radio", { name })).toHaveAttribute(
         "tabindex",
@@ -128,7 +134,7 @@ test.describe("navigation without JavaScript", () => {
 test("after hydration, a link changes the URL without a server request", async ({
   page,
 }) => {
-  await page.goto("/es?character=terra");
+  await page.goto("/es/terra");
   // After hydration, only the selected tab is in the Tab order.
   await expect(
     page.getByRole("tab", { name: "Inventario", exact: true }),
@@ -147,7 +153,7 @@ test("after hydration, a link changes the URL without a server request", async (
   });
   await page.getByRole("tab", { name: "Agradecimientos" }).click();
   await page.getByRole("radio", { name: "Aqua" }).click();
-  await expect(page).toHaveURL(/character=aqua&tab=credits/);
+  await expect(page).toHaveURL(/\/aqua\/credits/);
   await expect(page.getByRole("tabpanel")).toContainText("Jaeguer");
   await expect(page.getByRole("radio", { name: "Aqua" })).toBeChecked();
   expect(requests).toEqual([]);
@@ -191,7 +197,7 @@ test.describe("without a character", () => {
     await expect(legend).toContainText("Tipos de comando");
     await expect(legend).toContainText("Se repite");
     await expect(legend).not.toContainText(/inventario/i);
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await legend.getByText("Leyenda").click();
     await expect(legend).toContainText("Copias en tu inventario");
@@ -207,14 +213,14 @@ test.describe("without a character", () => {
     await waitForHydration(page);
     await expect(page.getByRole("table")).toBeVisible();
     await expect(option).toHaveCount(0);
-    await page.goto("/es?character=terra&tab=inventory");
+    await page.goto("/es/terra/inventory");
     await waitForHydration(page);
     await expect(page.getByRole("tab", { name: "Inventario" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
     await expect(option).toHaveCount(0);
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await expect(option).toBeVisible();
   });
@@ -224,7 +230,7 @@ test.describe("tabs", () => {
   test("the tabs are in order, with the full recipe list first", async ({
     page,
   }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await expect(page.getByRole("tab")).toHaveText([
       "Recetas",
@@ -236,20 +242,20 @@ test.describe("tabs", () => {
   test("a change after the Back button starts from the URL after Back", async ({
     page,
   }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await page.getByRole("tab", { name: "Inventario" }).click();
-    await expect(page).toHaveURL(/tab=inventory/);
+    await expect(page).toHaveURL(/\/inventory/);
     await page.goBack();
-    await expect(page).not.toHaveURL(/tab=inventory/);
+    await expect(page).not.toHaveURL(/\/inventory/);
     await page
       .getByRole("checkbox", { name: /Mostrar recetas por debajo/ })
       .click();
-    await expect(page).toHaveURL(/\/es\?character=terra&low=1$/);
+    await expect(page).toHaveURL(/\/es\/terra\?low=1$/);
   });
 
   test("Home and End move between tabs", async ({ page }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await page.getByRole("tab", { name: "Recetas", exact: true }).focus();
     await page.keyboard.press("End");
@@ -267,7 +273,7 @@ test.describe("meld dialog", () => {
   test("closing the dialog returns the focus to its button", async ({
     page,
   }) => {
-    await page.goto("/es?character=terra");
+    await page.goto("/es/terra");
     await waitForHydration(page);
     await page
       .getByRole("button", { name: /Mostrar recetas de/ })
@@ -291,7 +297,7 @@ test.describe("theme", () => {
     page,
   }) => {
     // "Inventario": a lighter tab, because this test is about the theme and the character, not the table.
-    await page.goto("/es?character=terra&tab=inventory");
+    await page.goto("/es/terra/inventory");
     await waitForHydration(page);
     await expect(page.getByRole("radio", { name: "Sistema" })).toBeChecked();
     await page.getByRole("link", { name: "Inglés" }).click();
@@ -344,7 +350,7 @@ test.describe("theme", () => {
 
 test.describe("inventory", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/es?character=terra&tab=inventory");
+    await page.goto("/es/terra/inventory");
     await waitForHydration(page);
     await expect(
       page.getByRole("heading", { name: "Cristales" }),
@@ -451,7 +457,7 @@ test.describe("acknowledgements", () => {
     await page.goto("/es");
     await waitForHydration(page);
     await page.getByRole("tab", { name: "Agradecimientos" }).click();
-    await expect(page).toHaveURL(/tab=credits/);
+    await expect(page).toHaveURL(/\/credits/);
     const panel = page.getByRole("tabpanel");
     for (const source of [
       "https://khworld.org/iceberg/?centro=bbscomandos",
@@ -500,17 +506,37 @@ test.describe("acknowledgements", () => {
   test("clearing the character keeps the acknowledgements open", async ({
     page,
   }) => {
-    await page.goto("/es?character=aqua&tab=credits");
+    await page.goto("/es/aqua/credits");
     await waitForHydration(page);
     await page.getByRole("radio", { name: "Aqua" }).click();
-    await expect(page).toHaveURL(/\/es\?tab=credits$/);
+    await expect(page).toHaveURL(/\/es\/credits$/);
     await expect(
       page.getByRole("tab", { name: "Agradecimientos" }),
     ).toHaveAttribute("aria-selected", "true");
   });
 });
 
-test.describe("server rendering", () => {
+test.describe("old links with the view in the query", () => {
+  test("go to the path of the view and keep the low filter", async ({
+    page,
+  }) => {
+    await page.goto("/es?character=terra&tab=inventory&low=1");
+    await expect(page).toHaveURL(/\/es\/terra\/inventory\?low=1$/);
+    await expect(page.getByRole("radio", { name: "Terra" })).toBeChecked();
+    await expect(
+      page.getByRole("tab", { name: "Inventario", selected: true }),
+    ).toBeVisible();
+  });
+
+  test("without a character, inventory goes to the default view", async ({
+    page,
+  }) => {
+    await page.goto("/en?tab=inventory");
+    await expect(page).toHaveURL(/\/en$/);
+  });
+});
+
+test.describe("static rendering", () => {
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 
@@ -526,7 +552,7 @@ test.describe("server rendering", () => {
     });
 
     test("the URL selects the character and the tab", async ({ page }) => {
-      await page.goto("/en?character=terra&tab=inventory");
+      await page.goto("/en/terra/inventory");
       await expect(page.getByRole("radio", { name: "Terra" })).toBeChecked();
       await expect(
         page.getByRole("tab", { name: "Inventory", selected: true }),
@@ -540,17 +566,43 @@ test.describe("server rendering", () => {
       if (message.type() === "error") errors.push(message.text());
     });
     page.on("pageerror", (error) => errors.push(error.message));
-    for (const url of ["/es", "/es?character=terra", "/en?tab=credits"]) {
+    for (const url of ["/es", "/es/terra", "/en/credits"]) {
       await page.goto(url);
       await waitForHydration(page);
     }
     // A language change renders the page again in the browser only.
     await page.getByRole("link", { name: "Spanish" }).click();
-    await expect(page).toHaveURL(/\/es\?tab=credits/);
+    await expect(page).toHaveURL(/\/es\/credits/);
     await expect(
       page.getByRole("tab", { name: "Agradecimientos", exact: true }),
     ).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("each portrait loads the file of the smallest width that is large enough", async ({
+    page,
+  }) => {
+    await page.goto("/es/terra");
+    await waitForHydration(page);
+    await waitForImages(page);
+    const portraits = await page
+      .locator("img")
+      .evaluateAll((images: HTMLImageElement[]) =>
+        images
+          .filter((image) => image.complete && image.naturalWidth > 0)
+          .map((image) => ({
+            file: image.currentSrc.split("/").pop(),
+            width: image.naturalWidth,
+          })),
+      );
+    expect(portraits.length).toBeGreaterThan(0);
+    // The portraits show at 20 and 32 CSS pixels, at 1 device pixel per CSS pixel: 32w is the
+    // smallest width in images.imageSizes.
+    for (const portrait of portraits)
+      expect(portrait).toEqual({
+        file: expect.stringMatching(/\.32w\.png$/),
+        width: 32,
+      });
   });
 
   test("the page loads only the text of its language", async ({ page }) => {

@@ -5,13 +5,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/image-variants.mts",
+    "start": "node e2e/static-server.mjs",
     "lint": "biome check",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "biome format --write",
-    "test:e2e": "next build && playwright test",
-    "test:e2e:update": "next build && playwright test --update-snapshots=all",
+    "test:e2e": "pnpm build && playwright test",
+    "test:e2e:update": "pnpm build && playwright test --update-snapshots=all",
     "prepare": "husky"
   },
   "dependencies": {
@@ -33,6 +33,7 @@
     "@types/react-dom": "^19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "husky": "^9.1.7",
+    "sharp": "0.35.6",
     "svgo": "^4.1.0",
     "typescript": "^7.0.2"
   },

@@ -1,6 +1,6 @@
 # Birth by Sleep melding utility
 
-A web tool for command melding in Kingdom Hearts Birth by Sleep. It shows all meld recipes and crystal abilities, and the recipes of each character. It has two languages: Spanish (`es`, default) and English (`en`). The URL starts with the language, for example `/es`. A URL without a language goes to the language of the browser.
+A web tool for command melding in Kingdom Hearts Birth by Sleep. It shows all meld recipes and crystal abilities, and the recipes of each character. It has two languages: Spanish (`es`, default) and English (`en`). The URL starts with the language, then the optional character and tab, for example `/es/terra/inventory`. The low-percentage option is in the query (`?low=1`). A URL without a language goes to the language of the browser. Old links with the character and the tab in the query (`/es?character=terra&tab=inventory`) go to the new path in the browser.
 
 The app uses [Next.js](https://nextjs.org) 16 (App Router), React 19 with the React Compiler, and i18next.
 
@@ -11,20 +11,22 @@ Use `nix develop` to get Node.js and pnpm (see "Tests"), or install Node.js 22 a
 ```bash
 pnpm install
 pnpm dev     # dev server on http://localhost:3000
-pnpm build   # production build
-pnpm start   # production server
+pnpm build   # static site in out/, with each width of each image
+pnpm start   # serves out/ on http://localhost:3010
 ```
 
 ## Project files
 
-- `src/app/[lang]/`: the page and its layout.
+- `src/app/[lang]/`: the page and its layout. The build writes one HTML file for each language, character and tab.
+- `scripts/image-variants.mts`: after `next build`, writes each image in each width of `images.imageSizes` and `images.deviceSizes`, for example `aqua.<hash>.32w.png`. It does not make an image larger than the original. `src/image-loader.ts` gives these files to `next/image`, so the browser selects the smallest file that is large enough. `next dev` sends the original files.
+- `release.json`: the redirect rules for the web server: a URL without a language goes to the language of the browser.
 - `src/app/meld/`: the melding views. `src/app/ui/`: the common controls.
 - `src/data/`: the meld data. `src/data/meld-conflicts.ts` records where the data sources do not agree.
 - `docs/ui-requirements.md`: the UI requirements and the log of the decisions.
 
 ## Tests
 
-The end-to-end tests use [Playwright](https://playwright.dev). They use the production build on port 3010: `pnpm test:e2e` runs `next build`, then Playwright starts `next start`. A dev server on port 3000 can run at the same time. The production pages render about 2 times faster than the dev pages.
+The end-to-end tests use [Playwright](https://playwright.dev). They use the static build on port 3010: `pnpm test:e2e` runs `pnpm build`, then Playwright serves `out/` with `e2e/static-server.mjs`. The test server works like the production web server: it serves the file of the path or the path with `.html`. A dev server on port 3000 can run at the same time. The production pages render about 2 times faster than the dev pages.
 
 The browser always runs in Linux, in the official Playwright image (`mcr.microsoft.com/playwright:v<version>-noble`, at the version of `@playwright/test`). Thus the screenshots are the same on a Mac and in CI. Next.js and the test runner stay on your computer. Playwright starts the container before the tests and stops it after them (`e2e/linux-browser.ts`).
 
@@ -57,7 +59,7 @@ A git `pre-commit` hook (`.husky/pre-commit`) runs these steps before each commi
 1. `svgo`: optimizes the staged SVG files and stages them again. It stages the full file, so it also stages the changes in an SVG file that you did not stage.
 2. `biome check --staged`: lint, format and import order of the staged files. It does not change files: run `pnpm format` to fix the format.
 3. `next typegen`, then `tsc --noEmit` (as `pnpm typecheck`): type check of the whole project.
-4. `next build`, then `playwright test`: all end-to-end tests, on the production build (see "Tests"). This step takes about 3 minutes.
+4. `next build` and `node scripts/image-variants.mts` (as `pnpm build`), then `playwright test`: all end-to-end tests, on the production build (see "Tests"). This step takes about 3 minutes.
 
 To skip the hooks once, for example for a work-in-progress commit, use `git commit --no-verify`.
 
@@ -68,7 +70,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs these jobs for each push to a b
 - **Verify actions.lock**: the workflow dependency lockfile is complete, and no locked tag moved.
 - **Lint and format**: `biome ci` and a check that svgo does not change the SVG files.
 - **Type check**: `pnpm typecheck`.
-- **Build and end-to-end tests**: on an arm64 runner (`ubuntu-24.04-arm`), `pnpm build`, then all Playwright tests on the production server, with the same Linux browser container as on a Mac (Docker, without Nix). The screenshots must match the reference screenshots. When a test fails, the report is an artifact of the run.
+- **Build and end-to-end tests**: on an arm64 runner (`ubuntu-24.04-arm`), `pnpm build`, then all Playwright tests on the static build, with the same Linux browser container as on a Mac (Docker, without Nix). The screenshots must match the reference screenshots. When a test fails, the report is an artifact of the run.
 
 Each action uses an exact version tag. `.github/workflows/actions.lock` locks each action to a commit. The repository has the "Require lockfile" policy (Settings → Actions → Policies): GitHub does not run a workflow that is not in the lockfile. After you add or change an action or a workflow, run `gh actions-lock` (install it with `gh extension install github/gh-actions-lock`) and commit the lockfile in the same commit. Dependabot (`.github/dependabot.yml`) updates the actions and the lockfile each week.
 
