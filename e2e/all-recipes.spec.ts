@@ -447,8 +447,9 @@ test.describe("recipes table with a character", () => {
           .first(),
       ).toBeVisible();
     }
-    // One key for each recipe: the full text of its table body.
-    const keys = () => recipeBodies(page).allInnerTexts();
+    // One key for each recipe: the full text of its table body. Not innerText: it leaves out the
+    // cell content that the browser skips off screen (content-visibility).
+    const keys = () => recipeBodies(page).allTextContents();
     const before = await keys();
     const option = page.getByRole("checkbox", {
       name: "Mostrar primero lo disponible en el inventario",
