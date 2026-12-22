@@ -1,5 +1,16 @@
 {
-  "redirects": [],
+  "redirects": [
+    {
+      "from": "/es/",
+      "to": "/es",
+      "status": 308
+    },
+    {
+      "from": "/en/",
+      "to": "/en",
+      "status": 308
+    }
+  ],
   "headers": [
     {
       "path": "/_astro/*",
