@@ -506,7 +506,7 @@ test.describe("recipes table with a character", () => {
   test("ability cells are top aligned", async ({ page }) => {
     const row = recipeRow(page, "Aero+", ["Cisco volátil", "Aero"]).first();
     const tops = await row
-      .locator("td[class*='abilityCell'] > :first-child")
+      .locator("td[data-ability] > :first-child")
       .evaluateAll((elements) =>
         elements.map((element) =>
           Math.round(element.getBoundingClientRect().top),
