@@ -1,6 +1,15 @@
 # Optimize the staged SVG files in place with svgo, then stage the optimized files again.
 git diff --cached --name-only --diff-filter=ACMR -z -- '*.svg' | xargs -0 -r sh -c 'svgo --quiet -- "$@" && git add -- "$@"' svgo
 biome check --staged --no-errors-on-unmatched
+
+# These files cannot change the site, the types or the tests. CI runs all checks on each push.
+no_site_change='^([^/]*\.md|LICENSE|release\.json|\.gitignore|\.envrc|\.github/.*|\.husky/commit-msg)$'
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+if [ -z "$staged" ] || ! printf '%s\n' "$staged" | grep -qvE "$no_site_change"; then
+  echo "pre-commit: no staged file can change the site, so the type check, the build and the tests do not run."
+  exit 0
+fi
+
 astro sync
 tsc --noEmit
 # The end-to-end tests use the production build (playwright.config.ts): the step of `pnpm build`.
