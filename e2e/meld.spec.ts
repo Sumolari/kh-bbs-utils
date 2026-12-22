@@ -647,4 +647,30 @@ test.describe("static rendering", () => {
     for (const script of await Promise.all(scripts))
       expect(script).not.toContain("Clear all filters");
   });
+
+  test("the HTML names each module that the page loads at the start", async ({
+    page,
+  }) => {
+    const modules: string[] = [];
+    page.on("request", (request) => {
+      if (request.resourceType() === "script")
+        modules.push(new URL(request.url()).pathname);
+    });
+    await page.goto("/es/terra");
+    await waitForHydration(page);
+    // The modules that the page loads later, on a user action, are not in the HTML.
+    const inHtml = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLScriptElement>("script[src]"),
+        ...document.querySelectorAll<HTMLLinkElement>(
+          'link[rel="modulepreload"]',
+        ),
+      ].map(
+        (element) =>
+          new URL("src" in element ? element.src : element.href).pathname,
+      ),
+    );
+    expect(modules.length).toBeGreaterThan(0);
+    for (const module of modules) expect(inHtml).toContain(module);
+  });
 });
