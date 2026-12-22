@@ -17,6 +17,7 @@ import {
   CrystalPill,
   SymbolText,
 } from "./pill";
+import { Portrait } from "./portrait";
 import parts from "./recipe-parts.module.css";
 
 /**
@@ -54,9 +55,8 @@ export function CharacterChances(props: { percentage: PercentageByCharacter }) {
             data-character={entry.id}
             data-low={isLow(entry.chance)}
           >
-            <img
-              src={names.portraits[entry.id]}
-              alt=""
+            <Portrait
+              image={names.portraits[entry.id]}
               class={parts.pillPortrait}
             />
             {names.characters[entry.id]}

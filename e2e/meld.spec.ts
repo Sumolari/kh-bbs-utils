@@ -601,15 +601,15 @@ test.describe("static rendering", () => {
     expect(errors).toEqual([]);
   });
 
-  test("each portrait loads the file of the smallest width that is large enough", async ({
+  test("each portrait loads a file of the height that it shows at", async ({
     page,
   }) => {
     await page.goto("/es/terra");
     await waitForHydration(page);
     await waitForImages(page);
-    // naturalWidth of an image with a srcset is the width of the file divided by its density, so
-    // each selected file is loaded again without the srcset.
-    const widths = await page
+    // naturalHeight of an image with a srcset is the height of the file divided by its density,
+    // so each selected file is loaded again without the srcset.
+    const sizes = await page
       .locator("img")
       .evaluateAll((images: HTMLImageElement[]) =>
         Promise.all(
@@ -619,14 +619,19 @@ test.describe("static rendering", () => {
               const file = new Image();
               file.src = image.currentSrc;
               await file.decode();
-              return file.naturalWidth;
+              return {
+                shown: image.getBoundingClientRect().height,
+                file: file.naturalHeight,
+                avif: image.currentSrc.endsWith(".avif"),
+              };
             }),
         ),
       );
-    expect(widths.length).toBeGreaterThan(0);
-    // The portraits show at 20 and 32 CSS pixels, at 1 device pixel per CSS pixel: 32 is the
-    // smallest width in their srcset (portraitsFor in src/lib/build-data.ts).
-    expect(new Set(widths)).toEqual(new Set([32]));
+    expect(sizes.length).toBeGreaterThan(0);
+    // The test browser has 1 device pixel per CSS pixel, so the file has the CSS height.
+    for (const size of sizes)
+      expect(size).toEqual({ shown: size.file, file: size.file, avif: true });
+    expect(new Set(sizes.map((size) => size.file))).toEqual(new Set([20, 32]));
   });
 
   test("the page loads only the text of its language", async ({ page }) => {

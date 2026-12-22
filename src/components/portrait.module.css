@@ -1,0 +1,9 @@
+/* The <img> stays the box in the layout, as if there were no <picture>. Without display: none, the
+   <source> becomes an empty item of the flex parent, and the gap adds space before the portrait. */
+.picture {
+  display: contents;
+}
+
+.picture > source {
+  display: none;
+}

@@ -21,7 +21,7 @@ pnpm start   # serves dist/ on http://localhost:3010
 - `src/layouts/Base.astro`: the document, the theme buttons and the language links.
 - `src/components/`: the page parts. `MeldPage.astro` is the page. A `.astro` file and a `.tsx` file without a `client:` directive are static HTML. A `.tsx` file with `client:load` is a Preact island. A `.ts` file is a browser script. `page-state.ts` explains how the scripts work with the ClientRouter.
 - Each component has its CSS module next to it, with the same name: `legend.tsx` and `legend.module.css`. `src/components/ui/` has the general controls (`Button`, `Checkbox`, `Dialog`, `Tab`, …), which the static parts and the islands both use. Two files do not follow this rule: `ui/shapes.module.css` has the slanted and cut shapes that many components use, and `recipe-rows.tsx` uses `RecipesPanel.module.css`, because the selectors of the table also style the rows.
-- `src/lib/build-data.ts`: the data of a page, at build time only. The portraits are in two widths (`astro:assets`), so the browser selects the smallest file that is large enough.
+- `src/lib/build-data.ts`: the data of a page, at build time only. The portraits are AVIF files, with WebP and PNG files for browsers without AVIF, at the height that the page shows them, for 1x and 2x screens (`astro:assets`). The `<img>` tags have the width and height of each portrait.
 - `release.json`: the redirect rules for the web server: a URL without a language goes to the language of the browser.
 - `src/data/`: the meld data. `src/data/meld-conflicts.ts` records where the data sources do not agree.
 - `docs/ui-requirements.md`: the UI requirements and the log of the decisions.

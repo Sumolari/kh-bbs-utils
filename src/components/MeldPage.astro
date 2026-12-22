@@ -7,6 +7,7 @@ import type { CharacterId } from "@/data/types";
 import type { Language } from "@/i18n";
 import Base from "../layouts/Base.astro";
 import { pageData, portraitsFor } from "../lib/build-data";
+import { PORTRAIT_HEIGHT } from "../lib/names";
 import {
   type NavState,
   navHref,
@@ -32,7 +33,8 @@ interface Props {
 const { lang, character, tab } = Astro.props;
 const data = await pageData(lang, character);
 const { ui, names } = data;
-const portraits = await portraitsFor();
+const portraits = await portraitsFor(PORTRAIT_HEIGHT.large);
+const badgePortraits = await portraitsFor(PORTRAIT_HEIGHT.small);
 // The static HTML is the page without ?low=1: navigation.ts adds the query to the links.
 const state: NavState = { lang, character, tab, low: false };
 const selected = shownTab(state);
@@ -81,7 +83,7 @@ const TAB_LABELS: Record<TabId, string> = {
             {id === "inventory" && character && (
               <InventoryPanel character={character} names={names} ui={ui} />
             )}
-            {id === "credits" && <Credits names={names} ui={ui} portraits={portraits} />}
+            {id === "credits" && <Credits names={names} ui={ui} portraits={badgePortraits} />}
           </TabPanel>
         ))
       }

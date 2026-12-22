@@ -5,8 +5,12 @@ import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { GAME_TESTS } from "@/data/game-tests";
 import type { CharacterId, GameTest, GameTestFinding } from "@/data/types";
 import type { Dictionary } from "@/i18n";
-import type { PortraitImage } from "../lib/build-data";
-import { format, type Names, NamesContext } from "../lib/names";
+import {
+  format,
+  type Names,
+  NamesContext,
+  type PortraitImage,
+} from "../lib/names";
 import { CharacterBadge } from "./character-buttons";
 import styles from "./credits.module.css";
 import { CommandLabel } from "./pill";

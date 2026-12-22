@@ -32,6 +32,9 @@ import {
   format,
   type InventoryText,
   type Names,
+  PORTRAIT_HEIGHT,
+  type PortraitHeight,
+  type PortraitImage,
   type TreeData,
   type TreeRecipe,
   type UiKey,
@@ -93,39 +96,35 @@ const PORTRAIT_FILES = {
   ventus: ventusPortrait,
 } as const satisfies Record<CharacterId, ImageMetadata>;
 
-/** A portrait in the widths for 1x and 2x screens. The CSS sets its height, so `sizes` is that height. */
-export interface PortraitImage {
-  src: string;
-  srcset: string;
-  width: number;
-  height: number;
-}
-
 const portraitCache = new Map<
   number,
   Promise<Record<CharacterId, PortraitImage>>
 >();
 
-/** The portraits for a size in CSS pixels: 32, the size of the character buttons, is the default. */
-export function portraitsFor(size = 32) {
-  let portraits = portraitCache.get(size);
+/** The portraits at a height in CSS pixels, as AVIF, WebP and PNG files for 1x and 2x screens. */
+export function portraitsFor(height: PortraitHeight) {
+  let portraits = portraitCache.get(height);
   if (!portraits) {
     portraits = Promise.all(
       ALL_CHARACTER_IDS.map(async (character) => {
-        const file = PORTRAIT_FILES[character];
-        const image = await getImage({
-          src: file,
-          format: "png",
-          widths: [size, size * 2],
-          sizes: `${size}px`,
-        });
-        const height = Math.round((file.height / file.width) * size);
+        const options = {
+          src: PORTRAIT_FILES[character],
+          height,
+          densities: [1, 2],
+        };
+        const [avif, webp, png] = await Promise.all([
+          getImage({ ...options, format: "avif" }),
+          getImage({ ...options, format: "webp" }),
+          getImage({ ...options, format: "png" }),
+        ]);
         return [
           character,
           {
-            src: image.src,
-            srcset: image.srcSet.attribute,
-            width: size,
+            avifSrcset: avif.srcSet.attribute,
+            webpSrcset: webp.srcSet.attribute,
+            src: png.src,
+            srcset: png.srcSet.attribute,
+            width: Number(png.attributes.width),
             height,
           },
         ] as const;
@@ -134,13 +133,12 @@ export function portraitsFor(size = 32) {
       (entries) =>
         Object.fromEntries(entries) as Record<CharacterId, PortraitImage>,
     );
-    portraitCache.set(size, portraits);
+    portraitCache.set(height, portraits);
   }
   return portraits;
 }
 
 async function namesFor(dictionary: Dictionary): Promise<Names> {
-  const portraits = await portraitsFor();
   return {
     lang: dictionary.lang,
     ui: pick(dictionary.ui, TREE_UI_KEYS),
@@ -148,9 +146,7 @@ async function namesFor(dictionary: Dictionary): Promise<Names> {
     commandCategory: COMMAND_CATEGORIES,
     categories: dictionary.categories,
     characters: dictionary.character,
-    portraits: Object.fromEntries(
-      ALL_CHARACTER_IDS.map((id) => [id, portraits[id].src]),
-    ) as Record<CharacterId, string>,
+    portraits: await portraitsFor(PORTRAIT_HEIGHT.small),
     crystals: dictionary.crystals,
     skills: dictionary.skills,
     maxCounts: ABILITY_MAX_LEVEL,

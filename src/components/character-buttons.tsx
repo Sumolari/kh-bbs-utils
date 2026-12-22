@@ -1,10 +1,10 @@
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { ALL_CHARACTER_IDS, type CharacterId } from "@/data/types";
 import type { Dictionary } from "@/i18n";
-import type { PortraitImage } from "../lib/build-data";
-import type { Names } from "../lib/names";
+import type { Names, PortraitImage } from "../lib/names";
 import { characterHref, type NavState } from "../lib/nav-url";
 import styles from "./character-buttons.module.css";
+import { Portrait } from "./portrait";
 
 /**
  * The character radios at the top of the page. Each one is a link to the page of the character;
@@ -48,28 +48,15 @@ export function CharacterButtons(props: {
           data-astro-prefetch="false"
         >
           <span class={styles.face}>
-            <Portrait image={props.portraits[id]} size={32} />
+            <Portrait
+              image={props.portraits[id]}
+              class={styles.characterPortrait}
+            />
             {names.characters[id]}
           </span>
         </a>
       ))}
     </div>
-  );
-}
-
-/** A character portrait. Decorative: the text next to it must give the character name. */
-export function Portrait(props: { image: PortraitImage; size: number }) {
-  return (
-    <img
-      src={props.image.src}
-      srcset={props.image.srcset}
-      sizes={`${props.size}px`}
-      width={props.image.width}
-      height={props.image.height}
-      alt=""
-      class={styles.characterPortrait}
-      decoding="async"
-    />
   );
 }
 
@@ -85,7 +72,7 @@ export function CharacterBadge(props: {
       data-character={props.character}
       data-size="small"
     >
-      <Portrait image={props.portrait} size={20} />
+      <Portrait image={props.portrait} class={styles.characterPortrait} />
       {props.name}
     </span>
   );

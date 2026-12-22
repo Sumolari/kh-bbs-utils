@@ -15,6 +15,22 @@ import type { UI_ES } from "@/ui-strings";
 
 export type UiKey = keyof typeof UI_ES;
 
+/** The CSS heights of the portraits: the character buttons, and the badges and pills in a text. */
+export const PORTRAIT_HEIGHT = { large: 32, small: 20 } as const;
+export type PortraitHeight =
+  (typeof PORTRAIT_HEIGHT)[keyof typeof PORTRAIT_HEIGHT];
+
+/** A portrait at one CSS height, with the files for 1x and 2x screens. */
+export interface PortraitImage {
+  avifSrcset: string;
+  webpSrcset: string;
+  // PNG: for browsers without AVIF and WebP.
+  src: string;
+  srcset: string;
+  width: number;
+  height: number;
+}
+
 /** The text and data that the recipe components show, in the language of the page. */
 export interface Names {
   lang: string;
@@ -23,7 +39,7 @@ export interface Names {
   commandCategory: Record<CommandId, CommandCategory>;
   categories: Record<CommandCategory, string>;
   characters: Record<CharacterId, string>;
-  portraits: Record<CharacterId, string>;
+  portraits: Record<CharacterId, PortraitImage>;
   crystals: Record<SkillIngredientId, string>;
   skills: Record<SkillId, string>;
   // The maximum level of each ability; other commands have no maximum.
