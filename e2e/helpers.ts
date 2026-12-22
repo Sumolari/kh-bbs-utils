@@ -5,10 +5,10 @@ import {
   VIEW_STORAGE_KEY,
 } from "../src/meld/view-state";
 
-// The full "Recetas" table has up to 17,000 elements, and each change renders it again: a test that
-// does not need all recipes saves a filter (R35) before the page loads. The server cannot read the
-// saved view, so the HTML still has the full table; it becomes small after hydration. The view is
-// saved only once, so a reload keeps the changes of the test.
+// The full "Recetas" table has up to 17,000 elements: a test that does not need all recipes saves a
+// filter (R35) before the page loads. The static HTML cannot know the saved view, so it still has
+// the full table; the table becomes small when the scripts start. The view is saved only once, so
+// a reload keeps the changes of the test.
 export async function saveRecipesView(
   page: Page,
   views: Partial<Record<RecipesScope, Partial<RecipesView>>>,
@@ -21,8 +21,9 @@ export async function saveRecipesView(
   );
 }
 
-// After hydration, only the selected tab is in the Tab order (src/app/ui/tabs.tsx). The saved view
-// and the saved inventory show in the same render, so a click after this acts on the final page.
+// When the page is ready, only the selected tab is in the Tab order (src/components/navigation.ts).
+// The islands have hydrated and the saved views are on the page, so a click after this acts on the
+// final page.
 export async function waitForHydration(page: Page) {
   await page
     .locator('[role="tab"][tabindex="-1"]')

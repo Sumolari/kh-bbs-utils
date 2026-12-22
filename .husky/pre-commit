@@ -1,10 +1,9 @@
 # Optimize the staged SVG files in place with svgo, then stage the optimized files again.
 git diff --cached --name-only --diff-filter=ACMR -z -- '*.svg' | xargs -0 -r sh -c 'svgo --quiet -- "$@" && git add -- "$@"' svgo
 biome check --staged --no-errors-on-unmatched
-next typegen
+astro sync
 tsc --noEmit
-# The end-to-end tests use the production build (playwright.config.ts): the steps of `pnpm build`.
+# The end-to-end tests use the production build (playwright.config.ts): the step of `pnpm build`.
 # pnpm is not always in the PATH of a git hook.
-next build
-node scripts/image-variants.mts
+astro build
 playwright test --pass-with-no-tests

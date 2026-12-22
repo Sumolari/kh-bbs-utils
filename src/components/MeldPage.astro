@@ -1,0 +1,122 @@
+---
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogActions, DialogTitle } from "@/components/ui/dialog";
+import shapes from "@/components/ui/shapes.module.css";
+import { Tab, TabHint, TabList, TabPanel } from "@/components/ui/tabs";
+import type { CharacterId } from "@/data/types";
+import type { Language } from "@/i18n";
+import Base from "../layouts/Base.astro";
+import { pageData, portraitsFor } from "../lib/build-data";
+import {
+  type NavState,
+  navHref,
+  shownTab,
+  TABS,
+  type Tab as TabId,
+  viewPath,
+} from "../lib/nav-url";
+import { CharacterButtons } from "./character-buttons";
+import { Credits } from "./credits";
+import InventoryPanel from "./InventoryPanel.astro";
+import { Legend } from "./legend";
+import styles from "./MeldPage.module.css";
+import RecipesPanel from "./RecipesPanel.astro";
+
+interface Props {
+  lang: Language;
+  character?: CharacterId;
+  // The tab in the URL; undefined is the default tab.
+  tab?: TabId;
+}
+
+const { lang, character, tab } = Astro.props;
+const data = await pageData(lang, character);
+const { ui, names } = data;
+const portraits = await portraitsFor();
+// The static HTML is the page without ?low=1: navigation.ts adds the query to the links.
+const state: NavState = { lang, character, tab, low: false };
+const selected = shownTab(state);
+// Each page has the panels of all its tabs, so a tab switches in the page. The pages of one
+// character differ only in the selected tab (navigation.ts).
+const panels: TabId[] = character
+  ? ["all", "inventory", "credits"]
+  : ["all", "credits"];
+const TAB_LABELS: Record<TabId, string> = {
+  all: ui.tabAll,
+  inventory: ui.tabInventory,
+  credits: ui.tabCredits,
+};
+---
+
+<Base lang={lang} character={character} path={viewPath(character, tab)}>
+  <div class={styles.app}>
+    <header class={styles.header}>
+      <h1 class:list={[styles.title, shapes.slant]}>{ui.appTitle}</h1>
+      <CharacterButtons state={state} names={names} ui={ui} portraits={portraits} />
+    </header>
+    <Legend names={names} ui={ui} inventory={character !== undefined} />
+    <TabList label={ui.tabsLabel}>
+      {
+        TABS.map((id) => (
+          <Tab
+            tab={id}
+            selected={id === selected}
+            href={navHref({ ...state, tab: id })}
+            disabledHint={id === "inventory" && !character ? ui.inventoryNeedsCharacter : undefined}
+            data-keep-focus=""
+            data-astro-prefetch="false"
+          >
+            {TAB_LABELS[id]}
+          </Tab>
+        ))
+      }
+    </TabList>
+    {!character && <TabHint tab="inventory">{ui.inventoryNeedsCharacter}</TabHint>}
+    <!-- One flex item: a hidden panel keeps a box of height 0, which must not add a gap. -->
+    <div>
+      {
+        panels.map((id) => (
+          <TabPanel tab={id} label={TAB_LABELS[id]} selected={id === selected}>
+            {id === "all" && <RecipesPanel lang={lang} character={character} data={data} />}
+            {id === "inventory" && character && (
+              <InventoryPanel character={character} names={names} ui={ui} />
+            )}
+            {id === "credits" && <Credits names={names} ui={ui} portraits={portraits} />}
+          </TabPanel>
+        ))
+      }
+    </div>
+  </div>
+  {
+    character && (
+      <Dialog aria-labelledby="link-import-title" data-link-import="">
+        <form method="dialog">
+          <DialogTitle id="link-import-title">{ui.linkImportTitle}</DialogTitle>
+          <p>{ui.linkImportText}</p>
+          <DialogActions>
+            <Button type="submit" value="keep">
+              {ui.keepMine}
+            </Button>
+            <Button type="submit" value="replace">
+              {ui.replace}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    )
+  }
+  {
+    character && (
+      <script
+        type="application/json"
+        id="inventory-text"
+        set:html={JSON.stringify(data.inventoryText)}
+      />
+    )
+  }
+  <script>
+    import "./inventory-dom";
+    import "./inventory-panel";
+    import "./link-import";
+  </script>
+</Base>

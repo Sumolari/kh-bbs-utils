@@ -1,0 +1,30 @@
+.categoryGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding-top: 6px;
+}
+
+.categoryHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  font-size: var(--font-size-base);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.inventoryList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-m) var(--space-2xl);
+}
+
+.inventoryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 40px;
+}

@@ -4,7 +4,7 @@ import { CharacterId, type LocalizableString } from "./data/types";
 import type { Dictionary, Language } from "./i18n";
 import { UI_EN, UI_ES } from "./ui-strings";
 
-// Only server components import this module, so the names of all languages stay out of the browser bundle.
+// Only the build imports this module, so the names of all languages stay out of the browser bundle.
 
 const LANGUAGE_NAMES = {
   en: { en: "English", es: "Spanish" },

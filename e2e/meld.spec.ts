@@ -131,32 +131,54 @@ test.describe("navigation without JavaScript", () => {
   });
 });
 
-test("after hydration, a link changes the URL without a server request", async ({
+test("after hydration, the links change the page without a reload", async ({
   page,
 }) => {
+  const pages: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/es") && !pathname.endsWith(".json")) {
+      pages.push(`${request.resourceType()} ${pathname}`);
+    }
+  });
   await page.goto("/es/terra");
   // After hydration, only the selected tab is in the Tab order.
   await expect(
     page.getByRole("tab", { name: "Inventario", exact: true }),
   ).toHaveAttribute("tabindex", "-1");
-  const requests: string[] = [];
-  // A Next.js navigation loads the page data with fetch. The other language links can prefetch
-  // their pages.
-  page.on("request", (request) => {
-    const { pathname } = new URL(request.url());
-    if (
-      pathname === "/es" &&
-      ["document", "fetch"].includes(request.resourceType())
-    ) {
-      requests.push(request.url());
-    }
-  });
+  // When the page is ready, the pages of the other characters load in the background, each one
+  // in one file without a tab.
+  await expect
+    .poll(() =>
+      pages.filter((request) => !request.startsWith("document")).sort(),
+    )
+    .toEqual(["fetch /es", "fetch /es/aqua", "fetch /es/ventus"]);
+  pages.length = 0;
+  // Each page has the panels of all its tabs: they switch without a request, also with the Back button.
+  await page.getByRole("tab", { name: "Inventario" }).click();
+  await expect(page).toHaveURL(/\/es\/terra\/inventory$/);
+  // The hidden panels are inert; the role engine of Playwright still finds them, so the name selects the panel.
+  await expect(
+    page.getByRole("tabpanel", { name: "Inventario" }),
+  ).toContainText("Cristales");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/es\/terra$/);
+  await expect(page.getByRole("table")).toBeVisible();
   await page.getByRole("tab", { name: "Agradecimientos" }).click();
+  await expect(
+    page.getByRole("tabpanel", { name: "Agradecimientos" }),
+  ).toContainText("Jaeguer");
+  expect(pages).toEqual([]);
+  // The ClientRouter loads the file of the other character with fetch: the document stays.
   await page.getByRole("radio", { name: "Aqua" }).click();
-  await expect(page).toHaveURL(/\/aqua\/credits/);
-  await expect(page.getByRole("tabpanel")).toContainText("Jaeguer");
+  await expect(page).toHaveURL(/\/es\/aqua\/credits$/);
+  await expect(
+    page.getByRole("tabpanel", { name: "Agradecimientos" }),
+  ).toBeVisible();
   await expect(page.getByRole("radio", { name: "Aqua" })).toBeChecked();
-  expect(requests).toEqual([]);
+  expect(pages.filter((request) => request.startsWith("document"))).toEqual([]);
+  // The file of Aqua is in memory since the page was ready. The new page loads the file of Terra.
+  expect(pages.filter((request) => request.includes("/es/aqua"))).toEqual([]);
 });
 
 test.describe("without a character", () => {
@@ -458,7 +480,7 @@ test.describe("acknowledgements", () => {
     await waitForHydration(page);
     await page.getByRole("tab", { name: "Agradecimientos" }).click();
     await expect(page).toHaveURL(/\/credits/);
-    const panel = page.getByRole("tabpanel");
+    const panel = page.getByRole("tabpanel", { name: "Agradecimientos" });
     for (const source of [
       "https://khworld.org/iceberg/?centro=bbscomandos",
       "https://www.khwiki.com/Command_Meld",
@@ -585,24 +607,26 @@ test.describe("static rendering", () => {
     await page.goto("/es/terra");
     await waitForHydration(page);
     await waitForImages(page);
-    const portraits = await page
+    // naturalWidth of an image with a srcset is the width of the file divided by its density, so
+    // each selected file is loaded again without the srcset.
+    const widths = await page
       .locator("img")
       .evaluateAll((images: HTMLImageElement[]) =>
-        images
-          .filter((image) => image.complete && image.naturalWidth > 0)
-          .map((image) => ({
-            file: image.currentSrc.split("/").pop(),
-            width: image.naturalWidth,
-          })),
+        Promise.all(
+          images
+            .filter((image) => image.complete && image.currentSrc)
+            .map(async (image) => {
+              const file = new Image();
+              file.src = image.currentSrc;
+              await file.decode();
+              return file.naturalWidth;
+            }),
+        ),
       );
-    expect(portraits.length).toBeGreaterThan(0);
-    // The portraits show at 20 and 32 CSS pixels, at 1 device pixel per CSS pixel: 32w is the
-    // smallest width in images.imageSizes.
-    for (const portrait of portraits)
-      expect(portrait).toEqual({
-        file: expect.stringMatching(/\.32w\.png$/),
-        width: 32,
-      });
+    expect(widths.length).toBeGreaterThan(0);
+    // The portraits show at 20 and 32 CSS pixels, at 1 device pixel per CSS pixel: 32 is the
+    // smallest width in their srcset (portraitsFor in src/lib/build-data.ts).
+    expect(new Set(widths)).toEqual(new Set([32]));
   });
 
   test("the page loads only the text of its language", async ({ page }) => {

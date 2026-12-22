@@ -2,33 +2,35 @@
 
 A web tool for command melding in Kingdom Hearts Birth by Sleep. It shows all meld recipes and crystal abilities, and the recipes of each character. It has two languages: Spanish (`es`, default) and English (`en`). The URL starts with the language, then the optional character and tab, for example `/es/terra/inventory`. The low-percentage option is in the query (`?low=1`). A URL without a language goes to the language of the browser. Old links with the character and the tab in the query (`/es?character=terra&tab=inventory`) go to the new path in the browser.
 
-The app uses [Next.js](https://nextjs.org) 16 (App Router), React 19 with the React Compiler, and i18next.
+The app is a static site made with [Astro](https://astro.build) 7. Most of each page is static HTML. Small scripts and [Preact](https://preactjs.com) islands add the live parts: the filters, the inventory controls and the recipe trees. The Astro `<ClientRouter />` changes pages without a full reload. Each page has the panels of all its tabs, so a tab changes in the page, without a request. When a page is ready, it loads the pages of the other characters in the background, so a character change also needs no request. The pages also work without JavaScript.
 
 ## Start the app
 
-Use `nix develop` to get Node.js and pnpm (see "Tests"), or install Node.js 22 and pnpm 12 yourself. Then:
+Use `nix develop` to get Node.js and pnpm (see "Tests"), or install Node.js 22 (22.23.4 or later, for Astro) and pnpm 12 yourself. Then:
 
 ```bash
 pnpm install
-pnpm dev     # dev server on http://localhost:3000
-pnpm build   # static site in out/, with each width of each image
-pnpm start   # serves out/ on http://localhost:3010
+pnpm dev     # dev server on http://localhost:4321
+pnpm build   # static site in dist/
+pnpm start   # serves dist/ on http://localhost:3010
 ```
 
 ## Project files
 
-- `src/app/[lang]/`: the page and its layout. The build writes one HTML file for each language, character and tab.
-- `scripts/image-variants.mts`: after `next build`, writes each image in each width of `images.imageSizes` and `images.deviceSizes`, for example `aqua.<hash>.32w.png`. It does not make an image larger than the original. `src/image-loader.ts` gives these files to `next/image`, so the browser selects the smallest file that is large enough. `next dev` sends the original files.
+- `src/pages/[lang]/[...view].astro`: the build writes one HTML file for each language, character and tab, for example `dist/es/terra/inventory.html`. `src/pages/[lang]/tree.json.ts` and `src/pages/[lang]/[character]/tree.json.ts` write the data of the recipe trees, which the browser loads on the first click on a tree.
+- `src/layouts/Base.astro`: the document, the theme buttons and the language links.
+- `src/components/`: the page parts. `MeldPage.astro` is the page. A `.astro` file and a `.tsx` file without a `client:` directive are static HTML. A `.tsx` file with `client:load` is a Preact island. A `.ts` file is a browser script. `page-state.ts` explains how the scripts work with the ClientRouter.
+- Each component has its CSS module next to it, with the same name: `legend.tsx` and `legend.module.css`. `src/components/ui/` has the general controls (`Button`, `Checkbox`, `Dialog`, `Tab`, …), which the static parts and the islands both use. Two files do not follow this rule: `ui/shapes.module.css` has the slanted and cut shapes that many components use, and `recipe-rows.tsx` uses `RecipesPanel.module.css`, because the selectors of the table also style the rows.
+- `src/lib/build-data.ts`: the data of a page, at build time only. The portraits are in two widths (`astro:assets`), so the browser selects the smallest file that is large enough.
 - `release.json`: the redirect rules for the web server: a URL without a language goes to the language of the browser.
-- `src/app/meld/`: the melding views. `src/app/ui/`: the common controls.
 - `src/data/`: the meld data. `src/data/meld-conflicts.ts` records where the data sources do not agree.
 - `docs/ui-requirements.md`: the UI requirements and the log of the decisions.
 
 ## Tests
 
-The end-to-end tests use [Playwright](https://playwright.dev). They use the static build on port 3010: `pnpm test:e2e` runs `pnpm build`, then Playwright serves `out/` with `e2e/static-server.mjs`. The test server works like the production web server: it serves the file of the path or the path with `.html`. A dev server on port 3000 can run at the same time. The production pages render about 2 times faster than the dev pages.
+The end-to-end tests use [Playwright](https://playwright.dev). They use the static build on port 3010: `pnpm test:e2e` runs `pnpm build`, then Playwright serves `dist/` with `e2e/static-server.mts`. The test server works like the production web server: it serves the file of the path or the path with `.html`. A dev server on port 4321 can run at the same time.
 
-The browser always runs in Linux, in the official Playwright image (`mcr.microsoft.com/playwright:v<version>-noble`, at the version of `@playwright/test`). Thus the screenshots are the same on a Mac and in CI. Next.js and the test runner stay on your computer. Playwright starts the container before the tests and stops it after them (`e2e/linux-browser.ts`).
+The browser always runs in Linux, in the official Playwright image (`mcr.microsoft.com/playwright:v<version>-noble`, at the version of `@playwright/test`). Thus the screenshots are the same on a Mac and in CI. The static server and the test runner stay on your computer. Playwright starts the container before the tests and stops it after them (`e2e/linux-browser.ts`).
 
 You need one container runtime. The tests use the first one that they find. On macOS, the order is `container` (Apple), `podman`, then `docker`: Apple container runs each container in its own virtual machine, so other containers in a shared Podman machine do not slow the tests down. On Linux, the order is `podman`, `docker`, then `container`. To select one, set `PLAYWRIGHT_CONTAINER_RUNTIME`, for example `PLAYWRIGHT_CONTAINER_RUNTIME=docker pnpm test:e2e`. All runtimes give the same pixels. The image is about 1 GB: the first run downloads it.
 
@@ -58,8 +60,8 @@ A git `pre-commit` hook (`.husky/pre-commit`) runs these steps before each commi
 
 1. `svgo`: optimizes the staged SVG files and stages them again. It stages the full file, so it also stages the changes in an SVG file that you did not stage.
 2. `biome check --staged`: lint, format and import order of the staged files. It does not change files: run `pnpm format` to fix the format.
-3. `next typegen`, then `tsc --noEmit` (as `pnpm typecheck`): type check of the whole project.
-4. `next build` and `node scripts/image-variants.mts` (as `pnpm build`), then `playwright test`: all end-to-end tests, on the production build (see "Tests"). This step takes about 3 minutes.
+3. `astro sync`, then `tsc --noEmit` (as `pnpm typecheck`): type check of the TypeScript files. `astro sync` writes the types of the CSS modules and of the `astro:` modules. The `.astro` files are checked only by the build.
+4. `astro build` (as `pnpm build`), then `playwright test`: all end-to-end tests, on the production build (see "Tests"). This step takes about 2 minutes.
 
 To skip the hooks once, for example for a work-in-progress commit, use `git commit --no-verify`.
 

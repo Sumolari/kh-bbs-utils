@@ -42,8 +42,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // The static build in out/: `pnpm build` (or `pnpm test:e2e`) must run first.
-    command: "node e2e/static-server.mjs",
+    // The static build in dist/: `pnpm build` (or `pnpm test:e2e`) must run first.
+    command: "node e2e/static-server.mts",
     env: { PORT: String(PORT) },
     url: `http://localhost:${PORT}/es`,
     reuseExistingServer: !process.env.CI,

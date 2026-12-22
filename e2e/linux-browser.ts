@@ -4,8 +4,8 @@ import playwrightPackage from "@playwright/test/package.json";
 // The reference screenshots come from Linux arm64 on all machines: the Mac makes them, CI on
 // ubuntu-24.04-arm compares them. Pixels are the same only with the same browser, fonts and
 // architecture, so Chromium always runs in the official Playwright image, at the version of
-// @playwright/test. The container runtime does not change the pixels. Next.js and the test runner
-// stay on the host: the browser gets the localhost pages through the runner
+// @playwright/test. The container runtime does not change the pixels. The static server and the test
+// runner stay on the host: the browser gets the localhost pages through the runner
 // (connectOptions.exposeNetwork in playwright.config.ts).
 export const LINUX_BROWSER_PORT = 3100;
 

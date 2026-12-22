@@ -1,0 +1,124 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "@/styles/globals.css";
+import { buttonClass } from "@/components/ui/button";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
+import type { CharacterId } from "@/data/types";
+import { dictionaryFor } from "@/dictionary";
+import { LANGUAGES, type Language } from "@/i18n";
+import {
+  POPSTATE_SCRIPT,
+  THEME_INIT_SCRIPT,
+  THEME_SWITCH_SCRIPT,
+} from "@/inline-scripts";
+import page from "./Base.module.css";
+
+interface Props {
+  lang: Language;
+  character?: CharacterId;
+  // The path after the language, such as "/terra/inventory": the language links keep it.
+  path: string;
+}
+
+const { lang, character, path } = Astro.props;
+const { ui, language } = dictionaryFor(lang);
+const THEME_LABELS = {
+  system: ui.themeSystem,
+  light: ui.themeLight,
+  dark: ui.themeDark,
+} as const;
+---
+
+<!doctype html>
+<html lang={lang} data-character={character}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Birth By Sleep Melding Database</title>
+    <meta
+      name="description"
+      content="Just a small database of Birth By Sleep (Kingdom Hearts) melding"
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <!-- Before the first paint, so the page never shows the wrong theme. -->
+    <script is:inline set:html={THEME_INIT_SCRIPT} />
+    <script is:inline set:html={POPSTATE_SCRIPT} />
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <div class={page.page}>
+      <div class={page.topBar}>
+        <fieldset class={page.themeSwitch} data-theme-switch>
+          <VisuallyHidden as="legend">{ui.theme}</VisuallyHidden>
+          {
+            (["system", "light", "dark"] as const).map((value) => (
+              <label class:list={[buttonClass, page.themeOption]}>
+                <input
+                  type="radio"
+                  name="theme"
+                  value={value}
+                  checked={value === "system"}
+                />
+                <svg
+                  class={page.themeIcon}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {value === "system" && (
+                    <Fragment>
+                      <rect x="3" y="4" width="18" height="12" rx="2" />
+                      <path d="M8 20h8M12 16v4" />
+                    </Fragment>
+                  )}
+                  {value === "light" && (
+                    <Fragment>
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                    </Fragment>
+                  )}
+                  {value === "dark" && (
+                    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+                  )}
+                </svg>
+                <span class={page.labelText}>{THEME_LABELS[value]}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <!-- Before the first paint: the static HTML always checks "system". -->
+        <script is:inline data-astro-rerun set:html={THEME_SWITCH_SCRIPT} />
+        <nav class={page.nav} aria-label={ui.languageNav}>
+          {
+            LANGUAGES.map((other) => (
+              <a
+                href={`/${other}${path}`}
+                lang={other}
+                aria-current={other === lang ? "true" : undefined}
+                class:list={[buttonClass, page.languageLink]}
+                data-nav="language"
+                data-language={other}
+                data-astro-prefetch="false"
+              >
+                <span class={page.labelText}>{language[other]}</span>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+      <main class={page.main}>
+        <slot />
+      </main>
+    </div>
+    <script>
+      import "@/components/theme-switch";
+      import "@/components/navigation";
+    </script>
+  </body>
+</html>

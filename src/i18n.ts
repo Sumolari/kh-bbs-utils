@@ -1,5 +1,3 @@
-import { createInstance } from "i18next";
-import { initReactI18next } from "react-i18next";
 import type {
   CharacterId,
   CommandCategory,
@@ -18,8 +16,8 @@ export function isLanguage(value: string): value is Language {
 }
 
 /**
- * All the text of the page in one language. The server builds it (src/dictionary.ts) and gives it to
- * the client, so the browser gets only the language of the page.
+ * All the text of the page in one language (src/dictionary.ts). Only the build reads it: the
+ * browser gets the few strings that its scripts need, in the language of the page.
  */
 export interface Dictionary {
   lang: Language;
@@ -30,22 +28,4 @@ export interface Dictionary {
   categories: Record<CommandCategory, string>;
   skills: Record<SkillId, string>;
   crystals: Record<SkillIngredientId, string>;
-}
-
-/** The i18next namespaces: the parts of the dictionary that t() reads. */
-export type I18nResources = Pick<Dictionary, "language" | "character" | "ui">;
-
-export function createI18n({ lang, language, character, ui }: Dictionary) {
-  const resources: I18nResources = { language, character, ui };
-  const instance = createInstance();
-  instance.use(initReactI18next).init({
-    resources: { [lang]: resources },
-    lng: lang,
-    fallbackLng: false,
-    initAsync: false,
-    interpolation: {
-      escapeValue: false,
-    },
-  });
-  return instance;
 }

@@ -1,0 +1,18 @@
+.tableToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m) var(--space-3xl);
+}
+
+/* The applied filters. */
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.chipColumn {
+  font-weight: var(--font-weight-regular);
+}

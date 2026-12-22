@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build"]
+    "includes": ["**", "!node_modules", "!.astro", "!dist", "!spikes"]
   },
   "formatter": {
     "enabled": true,
@@ -20,32 +20,52 @@
       "preset": "recommended"
     },
     "domains": {
-      "next": "recommended",
-      "react": "recommended"
+      "project": "recommended"
     }
   },
   "overrides": [
     {
-      "includes": ["src/app/ui/shapes.module.css"],
+      "includes": ["src/components/ui/shapes.module.css"],
       "linter": {
         "rules": {
-          "correctness": { "noUnknownProperty": "off" }
+          "correctness": {
+            "noUnknownProperty": "off"
+          }
         }
       }
     },
     {
-      "includes": ["src/app/meld/category-icons/*.svg"],
+      "includes": ["src/components/category-icons/*.svg"],
       "linter": {
         "rules": {
-          "a11y": { "noSvgWithoutTitle": "off" }
+          "a11y": {
+            "noSvgWithoutTitle": "off"
+          }
         }
       }
     },
     {
-      "includes": ["src/app/meld/recipe-tree.tsx"],
+      "includes": ["src/components/recipe-tree.tsx"],
       "linter": {
         "rules": {
-          "suspicious": { "noArrayIndexKey": "off" }
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useConst": "off",
+            "useImportType": "off"
+          },
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
         }
       }
     }

@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from "astro";
+import MeldPage from "@/components/MeldPage.astro";
+import { LANGUAGES } from "@/i18n";
+import { viewPath } from "@/lib/nav-url";
+import { VIEWS } from "@/meld/url-state";
+
+// One static page for each language and view: /es, /es/credits, /es/terra/inventory…
+export const getStaticPaths = (() =>
+  LANGUAGES.flatMap((lang) =>
+    VIEWS.map((view) => ({
+      params: {
+        lang,
+        view: viewPath(view.character, view.tab).slice(1) || undefined,
+      },
+      props: view,
+    })),
+  )) satisfies GetStaticPaths;
+
+const { lang } = Astro.params;
+---
+
+<MeldPage lang={lang} character={Astro.props.character} tab={Astro.props.tab} />

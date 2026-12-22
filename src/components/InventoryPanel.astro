@@ -1,0 +1,132 @@
+---
+import { Button, buttonClass } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Muted } from "@/components/ui/muted";
+import shapes from "@/components/ui/shapes.module.css";
+import { Stack } from "@/components/ui/stack";
+import { TextInput } from "@/components/ui/text-input";
+import {
+  VisuallyHidden,
+  visuallyHidden,
+} from "@/components/ui/visually-hidden";
+import type { CharacterId } from "@/data/types";
+import type { Dictionary } from "@/i18n";
+import { getMeldData } from "@/meld/character-data";
+import { format, type Names } from "../lib/names";
+import { CategoryIcon } from "./badges";
+import Combobox from "./combobox";
+import styles from "./InventoryPanel.module.css";
+import {
+  CommandGroups,
+  CrystalList,
+  inventoryCategories,
+} from "./inventory-lists";
+import type { InventoryPanelText } from "./inventory-panel";
+
+interface Props {
+  character: CharacterId;
+  names: Names;
+  ui: Dictionary["ui"];
+}
+
+const { character, names, ui } = Astro.props;
+// The commands of the character do not depend on the low option.
+const { commands } = getMeldData(character, false);
+const panelText: InventoryPanelText = {
+  importError: ui.importError,
+  importConfirm: ui.importConfirm,
+  importDone: ui.importDone,
+  linkCopied: ui.linkCopied,
+  copyFailed: ui.copyFailed,
+  clearConfirm: format(ui.clearConfirm, {
+    character: names.characters[character],
+  }),
+};
+---
+
+<Stack data-inventory-panel="" data-needs-ready="">
+  <section class={styles.framed} aria-labelledby="inventory-crystals">
+    <h3 id="inventory-crystals" class:list={[styles.frameTitle, shapes.cutBefore]}>
+      {ui.crystals}
+    </h3>
+    <div class:list={[styles.frame, shapes.chamferBox]}>
+      <CrystalList names={names} />
+    </div>
+  </section>
+
+  <section class={styles.framed} aria-labelledby="inventory-commands">
+    <!-- The type tabs only filter the list below; they are toggle buttons, not tabs with panels. -->
+    <fieldset aria-label={ui.commandTypeTabs} class={styles.frameTabs}>
+      <h3 id="inventory-commands" class={styles.frameTitleTab}>
+        <button
+          type="button"
+          class:list={[styles.frameTab, shapes.cutBefore]}
+          aria-pressed="true"
+          title={ui.allCommandsTitle}
+          data-category-tab=""
+        >
+          {ui.commands}
+        </button>
+      </h3>
+      {
+        inventoryCategories(names, commands).map((category) => (
+          <button
+            type="button"
+            class:list={[styles.frameTab, styles.iconTab, shapes.cutBefore]}
+            aria-pressed="false"
+            title={names.categories[category]}
+            data-category-tab={category}
+          >
+            <CategoryIcon category={category} />
+            <VisuallyHidden>{names.categories[category]}</VisuallyHidden>
+          </button>
+        ))
+      }
+    </fieldset>
+    <div class:list={[styles.frame, shapes.chamferBox]}>
+      <Combobox
+        client:load
+        label={ui.addCommand}
+        placeholder={ui.searchCommand}
+        resultCount={ui.resultCount}
+        noResults={ui.noResults}
+      />
+      <div class={styles.filterRow}>
+        <TextInput
+          type="search"
+          aria-label={ui.filterCommands}
+          placeholder={ui.filterCommands}
+          data-inventory-search=""
+        />
+        <Checkbox data-only-owned="">{ui.onlyOwned}</Checkbox>
+      </div>
+      <CommandGroups names={names} ui={ui} commands={commands} />
+    </div>
+  </section>
+
+  <section class={styles.actions}>
+    <Button data-action="export">{ui.exportFile}</Button>
+    <label class={buttonClass}>
+      {ui.importFile}
+      <input
+        type="file"
+        accept="application/json,.json"
+        class={visuallyHidden}
+        data-action="import"
+      />
+    </label>
+    <Button data-action="copy">{ui.copyLink}</Button>
+    <Button tint="danger" data-action="clear">
+      {ui.clearInventory}
+    </Button>
+  </section>
+  <div aria-live="polite">
+    <Muted as="p" data-status-text="" hidden />
+    <TextInput readonly aria-label={ui.copyLink} data-link-field="" hidden />
+  </div>
+  <script
+    type="application/json"
+    id="inventory-panel-text"
+    set:html={JSON.stringify(panelText)}
+  />
+</Stack>

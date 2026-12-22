@@ -1,0 +1,166 @@
+---
+import shapes from "@/components/ui/shapes.module.css";
+import { Stack } from "@/components/ui/stack";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
+import type { CharacterId } from "@/data/types";
+import type { pageData } from "../lib/build-data";
+import { format } from "../lib/names";
+import { CrystalGem } from "./badges";
+import HeaderFilter from "./header-filter";
+import styles from "./RecipesPanel.module.css";
+import RecipeBodies from "./recipe-rows";
+import SortButton from "./sort-button";
+import Toolbar from "./toolbar";
+
+interface Props {
+  lang: string;
+  character?: CharacterId;
+  data: Awaited<ReturnType<typeof pageData>>;
+}
+
+// R27: the "Recetas" table. The rows are static; the islands filter and sort them.
+const { lang, character, data } = Astro.props;
+const { ui } = data;
+const base = character ? `/${lang}/${character}` : `/${lang}`;
+const filterText = {
+  filterBy: ui.filterBy,
+  filterByCount: ui.filterByCount,
+  filterSearch: ui.filterSearch,
+  filterSearchLabel: ui.filterSearchLabel,
+  clearFilter: ui.clearFilter,
+  noResults: ui.noResults,
+};
+const toolbarText = {
+  onlyUnconfirmed: ui.onlyUnconfirmed,
+  recipeCount: ui.recipeCount,
+  clearFilters: ui.clearFilters,
+  removeFilterItem: ui.removeFilterItem,
+  columns: {
+    results: ui.colResult,
+    ingredients: ui.colIngredients,
+    abilities: ui.colAbilities,
+  },
+  ...(character && {
+    showLow: format(ui.showLow, { limit: data.lowLimit }),
+    availableFirst: ui.availableFirst,
+  }),
+};
+---
+
+  <Stack>
+    <Toolbar client:load text={toolbarText} total={data.rows.length} />
+    <div class:list={[styles.tableFrame, shapes.chamferBox]}>
+      <section
+        class:list={[styles.tableScroll, shapes.chamfer]}
+        aria-labelledby="recipes-caption"
+        tabindex="0"
+      >
+        <table
+          class={styles.table}
+          data-controls={character ? "" : undefined}
+          data-recipe-table
+          data-needs-ready
+          data-tree-url={`${base}/tree.json`}
+          data-expand-label={ui.expand}
+          data-collapse-label={ui.collapse}
+          data-ability-match={ui.abilityMatch}
+        >
+          <VisuallyHidden as="caption" id="recipes-caption">
+            {ui.tabAll}
+          </VisuallyHidden>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                rowspan="2"
+                data-sort-key="result"
+                aria-sort="ascending"
+              >
+                <span class={styles.headerCell}>
+                  <HeaderFilter
+                    client:load
+                    column="results"
+                    label={ui.colResult}
+                    text={filterText}
+                  />
+                  <SortButton client:load label={ui.colResult} sortKey="result" />
+                </span>
+              </th>
+              <th scope="col" rowspan="2" data-sort-key="ingredients">
+                <span class={styles.headerCell}>
+                  <HeaderFilter
+                    client:load
+                    column="ingredients"
+                    label={ui.colIngredients}
+                    text={filterText}
+                  />
+                  <SortButton
+                    client:load
+                    label={ui.colIngredients}
+                    sortKey="ingredients"
+                  />
+                </span>
+              </th>
+              {
+                !character && (
+                  <th scope="col" rowspan="2" data-sort-key="chance">
+                    <SortButton
+                      client:load
+                      label={ui.colChance}
+                      sortKey="chance"
+                    />
+                  </th>
+                )
+              }
+              <th
+                scope="colgroup"
+                colspan={data.crystals.length}
+                class={styles.groupHeader}
+              >
+                <span class={styles.headerCell}>
+                  <HeaderFilter
+                    client:load
+                    column="abilities"
+                    label={ui.colAbilities}
+                    text={filterText}
+                  />
+                  <span class={styles.headerLabel}>{ui.colAbilities}</span>
+                </span>
+              </th>
+            </tr>
+            <tr>
+              {
+                data.crystals.map((crystal) => (
+                  <th
+                    scope="col"
+                    class={styles.crystalHeader}
+                    data-crystal={crystal.id}
+                    title={crystal.name}
+                  >
+                    <CrystalGem crystal={crystal.id} class={styles.headerGem} />
+                    <span aria-hidden="true">{crystal.initials}</span>
+                    <VisuallyHidden>{crystal.name}</VisuallyHidden>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <RecipeBodies
+            names={data.names}
+            rows={data.rows}
+            character={character
+              ? { lowLimit: data.lowLimit, hiddenText: data.hiddenText }
+              : undefined}
+          />
+        </table>
+      </section>
+    </div>
+  </Stack>
+  <script
+    type="application/json"
+    id="recipe-filter-options"
+    set:html={JSON.stringify(data.options)}
+  />
+  <script>
+    import "./tree-loader";
+  </script>
